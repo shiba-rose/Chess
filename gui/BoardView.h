@@ -3,6 +3,7 @@
 #include <optional>
 #include <string>
 #include <array>
+#include <utility>
 
 #include "Board.h"
 #include "Graph.h"
@@ -75,11 +76,17 @@ public:
 
   Cell& cell (Coord c) { return cells_[Board::get_index(c)]; }
 
+  void clear_selection();
+  void set_check(std::optional<Coord> coord);
+  void set_last_move(Coord from, Coord to);
+  void clear_marks();
 private:
   Graph_lib::Point origin_{0, 0};
   int cell_size_{40};
   std::array<Cell, board_size * board_size> cells_;
   Piece_images images_;
   Board_labels labels_{*this};
+  std::optional<Coord> check_cell_;
+  std::optional<std::pair<Coord, Coord>> last_move_;
   
 };

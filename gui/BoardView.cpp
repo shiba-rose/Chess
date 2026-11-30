@@ -183,3 +183,51 @@ void Board_labels::draw_lines() const
         }
     }
 }
+
+void BoardView::clear_selection()
+{
+    for (Cell& c : cells_)
+    {
+        c.flags.selected = false;
+        c.flags.target = false;
+    }
+}
+
+void BoardView::set_check(std::optional<Coord> coord)
+{
+    if (check_cell_)
+        cell(*check_cell_).flags.check = false;
+
+    check_cell_ = coord;
+
+    if (check_cell_)
+        cell(*check_cell_).flags.check = true;
+}
+
+void BoardView::set_last_move(Coord from, Coord to)
+{
+    if (last_move_)
+    {
+        cell(last_move_->first).flags.last_move = false;
+        cell(last_move_->second).flags.last_move = false;
+    }
+
+    last_move_ = std::make_pair(from, to);
+
+    cell(from).flags.last_move = true;
+    cell(to).flags.last_move = true;
+}
+
+void BoardView::clear_marks()
+{
+    for (Cell& c : cells_)
+    {
+        c.flags.selected = false;
+        c.flags.target = false;
+        c.flags.check = false;
+        c.flags.last_move = false;
+    }
+
+    check_cell_.reset();
+    last_move_.reset();
+}

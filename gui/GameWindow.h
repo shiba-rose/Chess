@@ -20,6 +20,9 @@ private:
   void update_layout (int w, int h);
   void handle_cell_click(Coord c);
 
+  void select_cell(Coord c);
+  void clear_selection();
+
   Game game_;
   std::optional<Coord> selected_cell_;
   BoardView board_view_{*this, game_.board(), "C:/project/Chess/assets"};

@@ -53,6 +53,26 @@ void GameWindow::update_layout(int w, int h)
     redraw();
 }
 
+
+void GameWindow::select_cell(Coord c)
+{
+    selected_cell_ = c;
+    board_view_.clear_selection();
+    board_view_.cell(c).flags.selected = true;
+
+    for (Coord move : game_.legal_moves_from(c))
+        board_view_.cell(move).flags.target = true;
+
+}
+
+
+void GameWindow::clear_selection()
+{
+    selected_cell_.reset();
+    board_view_.clear_selection();
+}
+
+
 void GameWindow::handle_cell_click(Coord c)
 {
     if (game_.state().status != GameStatus::InProgress)
@@ -66,54 +86,66 @@ void GameWindow::handle_cell_click(Coord c)
     if (!selected_cell_)
     {
         if (own_figure)
-            selected_cell_ = c;
+        {
+            select_cell(c);
+            redraw();
+        }
 
         return;
     }
+
     if (*selected_cell_ == c)
     {
-        selected_cell_.reset();
+        clear_selection();
+        redraw();
         return;
     }
 
-    MoveResult result = game_.try_move(*selected_cell_, c);
+    Coord from = *selected_cell_;
+
+    MoveResult result = game_.try_move(from, c);
 
     switch (result.outcome)
     {
     case Outcome::Done:
     case Outcome::Check:
-        selected_cell_.reset();
-        redraw();
-        break;
-
     case Outcome::Checkmate:
-        selected_cell_.reset();
-        std::cout << "Checkmate\n";
-        redraw();
-        break;
-
     case Outcome::Stalemate:
-        selected_cell_.reset();
-        std::cout << "Stalemate\n";
-        redraw();
-        break;
-
     case Outcome::Draw:
-        selected_cell_.reset();
-        std::cout << "Draw\n";
+    {
+        clear_selection();
+
+        board_view_.set_last_move(from, c);
+
+        if (result.outcome == Outcome::Check)
+            board_view_.set_check(result.check_cell);
+        else
+            board_view_.set_check(std::nullopt);
+
+        if (result.outcome == Outcome::Checkmate)
+            std::cout << "Checkmate\n";
+
+        if (result.outcome == Outcome::Stalemate)
+            std::cout << "Stalemate\n";
+
+        if (result.outcome == Outcome::Draw)
+            std::cout << "Draw\n";
+
         redraw();
         break;
+    }
 
     case Outcome::NeedPromotion:
         std::cout << "Promotion dialog is not implemented yet\n";
         break;
 
     case Outcome::Impossible:
-        selected_cell_.reset();
-
         if (own_figure)
-            selected_cell_ = c;
+            select_cell(c);
+        else
+            clear_selection();
 
+        redraw();
         break;
     }
 }
