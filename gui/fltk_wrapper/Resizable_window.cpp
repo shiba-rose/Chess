@@ -18,17 +18,39 @@ void Resizable_window::resize(int x, int y, int w, int h)
 
 int Resizable_window::handle(int event)
 {
-  const int base_result = Fl_Window::handle(event);
-  if (base_result != 0)
-    return base_result;
+    const int base_result = Fl_Window::handle(event);
 
-  if (event == FL_PUSH)
-  {
-    on_click(Point{Fl::event_x(), Fl::event_y()}, Fl::event_button());
-    return 1;
-  }
+    if (base_result != 0)
+        return base_result;
 
-  return 0;
+    if (event == FL_PUSH)
+    {
+        Mouse_button button = Mouse_button::Other;
+
+        switch (Fl::event_button())
+        {
+        case FL_LEFT_MOUSE:
+            button = Mouse_button::Left;
+            break;
+
+        case FL_MIDDLE_MOUSE:
+            button = Mouse_button::Middle;
+            break;
+
+        case FL_RIGHT_MOUSE:
+            button = Mouse_button::Right;
+            break;
+        }
+
+        on_click(
+            Point{Fl::event_x(), Fl::event_y()},
+            button
+        );
+
+        return 1;
+    }
+
+    return 0;
 }
 
 }  

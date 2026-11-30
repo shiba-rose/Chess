@@ -12,6 +12,8 @@ add_compile_options(-Wall -Wextra)
 set(FLTK_ROOT "C:/FLTK/bin")
 find_package(FLTK REQUIRED)
 
+add_subdirectory(logic)
+
 set(TARGET "chess")
 
 add_executable(
@@ -19,10 +21,6 @@ add_executable(
 
     gui/main.cpp
 
-    logic/Board.cpp
-    logic/Game.cpp
-    logic/History.cpp
-    logic/Analyzer.cpp
 
     gui/fltk_wrapper/Graph.cpp
     gui/fltk_wrapper/GUI.cpp
@@ -33,12 +31,11 @@ add_executable(
     gui/GameWindow.cpp
     gui/PromotionDialog.cpp
     gui/StatusPanel.cpp
-    gui/Cell.cpp
+    gui/CellView.cpp
     gui/Piece_images.cpp
 )
 
 target_include_directories(${TARGET} PRIVATE
-    ${CMAKE_SOURCE_DIR}/logic
     ${CMAKE_SOURCE_DIR}/gui
     ${CMAKE_SOURCE_DIR}/gui/fltk_wrapper
     ${FLTK_INCLUDE_DIR}
@@ -49,6 +46,7 @@ target_link_directories(${TARGET} PRIVATE
 )
 
 target_link_libraries(${TARGET} PRIVATE
+    chess_logic
     ${FLTK_LIBRARIES}
     fltk_jpeg
     fltk_png

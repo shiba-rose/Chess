@@ -7,6 +7,14 @@
 
 namespace Graph_lib {
 
+
+enum class Mouse_button
+{
+    Left,
+    Middle,
+    Right,
+    Other
+};
 class Resizable_window : public Window
 {
 public:
@@ -25,7 +33,7 @@ public:
 protected:
   virtual void on_resize (int w, int h) {}
 
-  virtual void on_click (Point p, int button) {}
+  virtual void on_click (Point p, Mouse_button button) {}
 };
 
 }  

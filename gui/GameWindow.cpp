@@ -12,9 +12,6 @@ GameWindow::GameWindow(
     : Graph_lib::Resizable_window{xy, w, h, title, 800, 600}
 {
     update_layout(w, h);
-    board_view_.cell(Coord{6, 4}).flags.selected = true;  // e2
-    board_view_.cell(Coord{4, 4}).flags.target = true;    // e4
-    board_view_.cell(Coord{7, 4}).flags.check = true;     // e1
 }
 
 void GameWindow::on_resize(int w, int h)
@@ -23,15 +20,15 @@ void GameWindow::on_resize(int w, int h)
 }
 
 
-void GameWindow::on_click(Graph_lib::Point p, int)
+void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
 {
+    if (button != Graph_lib::Mouse_button::Left)
+        return;
+
     auto cell = board_view_.cell_at(p);
 
     if (cell)
-    {
-        std::cout << "Row: " << cell->row
-                  << ", Col: " << cell->col << '\n';
-    }
+        handle_cell_click(*cell);
 }
 
 void GameWindow::update_layout(int w, int h)
@@ -54,4 +51,69 @@ void GameWindow::update_layout(int w, int h)
     );
 
     redraw();
+}
+
+void GameWindow::handle_cell_click(Coord c)
+{
+    if (game_.state().status != GameStatus::InProgress)
+        return;
+
+    Figure figure = game_.board().at(c);
+
+    bool own_figure = !figure.is_empty() &&
+                      figure.color == game_.state().current_move;
+
+    if (!selected_cell_)
+    {
+        if (own_figure)
+            selected_cell_ = c;
+
+        return;
+    }
+    if (*selected_cell_ == c)
+    {
+        selected_cell_.reset();
+        return;
+    }
+
+    MoveResult result = game_.try_move(*selected_cell_, c);
+
+    switch (result.outcome)
+    {
+    case Outcome::Done:
+    case Outcome::Check:
+        selected_cell_.reset();
+        redraw();
+        break;
+
+    case Outcome::Checkmate:
+        selected_cell_.reset();
+        std::cout << "Checkmate\n";
+        redraw();
+        break;
+
+    case Outcome::Stalemate:
+        selected_cell_.reset();
+        std::cout << "Stalemate\n";
+        redraw();
+        break;
+
+    case Outcome::Draw:
+        selected_cell_.reset();
+        std::cout << "Draw\n";
+        redraw();
+        break;
+
+    case Outcome::NeedPromotion:
+        std::cout << "Promotion dialog is not implemented yet\n";
+        break;
+
+    case Outcome::Impossible:
+        selected_cell_.reset();
+
+        if (own_figure)
+            selected_cell_ = c;
+
+        break;
+    }
 }

@@ -1,4 +1,4 @@
-#include "Cell.h"
+#include "CellView.h"
 #include "Colors.h"
 
 void Cell::draw_lines() const
@@ -9,7 +9,7 @@ void Cell::draw_lines() const
   // 1. фон клетки
   Graph_lib::fill_rect(origin_, size_, size_, base);
 
-  // 2. вся клетка выбранной фигуры
+  // 2. выбранная клетка
   if (flags.selected)
     Graph_lib::fill_rect(origin_, size_, size_, Graph_lib::mix(selected_color, base, 0.6));
 

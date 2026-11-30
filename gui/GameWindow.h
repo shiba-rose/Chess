@@ -1,10 +1,11 @@
 #pragma once
 
 #include <string>
+#include <optional>
 
 #include "BoardView.h"
 #include "Resizable_window.h"
-#include "Board.h"
+#include "Game.h"
 
 class GameWindow : public Graph_lib::Resizable_window
 {
@@ -13,10 +14,13 @@ public:
 
 protected:
   void on_resize (int w, int h) override;
-  void on_click (Graph_lib::Point p, int button) override;
+  void on_click (Graph_lib::Point p, Graph_lib::Mouse_button button) override;
 
 private:
   void update_layout (int w, int h);
-  Board board_;
-  BoardView board_view_{*this, board_, "C:/project/Chess/assets"};
+  void handle_cell_click(Coord c);
+
+  Game game_;
+  std::optional<Coord> selected_cell_;
+  BoardView board_view_{*this, game_.board(), "C:/project/Chess/assets"};
 };

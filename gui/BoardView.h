@@ -10,7 +10,7 @@
 #include "Window.h"
 #include "types.h"
 #include "Colors.h"
-#include "Cell.h"
+#include "CellView.h"
 #include "Piece_images.h"
 
 

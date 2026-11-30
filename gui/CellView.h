@@ -13,6 +13,7 @@ public:
     bool selected = false;
     bool target = false;
     bool check = false;
+    bool last_move = false;
   };
 
   Cell() = default;
@@ -39,7 +40,7 @@ protected:
 private:
   Coord coord_{0, 0};
   Graph_lib::Point origin_{0, 0};
-  int size_{40};
+  int size_{40};  
   const Figure* figure_ = nullptr;
   Piece_images* images_ = nullptr;
 };
