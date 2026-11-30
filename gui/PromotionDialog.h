@@ -1,0 +1,41 @@
+#pragma once
+
+#include <array>
+#include <optional>
+
+#include "Dialog_window.h"
+#include "CellView.h"
+#include "Piece_images.h"
+#include "types.h"
+
+class PromotionDialog : public Graph_lib::Dialog_window
+{
+public:
+    PromotionDialog(
+        Graph_lib::Point position,
+        int cell_size,
+        Color color,
+        Piece_images* images,
+        bool grow_down
+    );
+
+    std::optional<FigureType> selected_figure() const
+    {
+        return selected_figure_;
+    }
+
+protected:
+    void on_click(
+        Graph_lib::Point p,
+        Graph_lib::Mouse_button button
+    ) override;
+
+private:
+    int cell_size_;
+    bool grow_down_;
+
+    std::array<Figure, 4> figures_;
+    std::array<Cell, 4> cells_;
+
+    std::optional<FigureType> selected_figure_;
+};

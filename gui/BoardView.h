@@ -52,6 +52,7 @@ class Board_labels : public Graph_lib::Shape
 public:
   explicit Board_labels(const BoardView& view) : view_{view} {}
 
+  
 protected:
   void draw_lines () const override;
 
@@ -80,6 +81,8 @@ public:
   void set_check(std::optional<Coord> coord);
   void set_last_move(Coord from, Coord to);
   void clear_marks();
+
+  Piece_images* piece_images() { return &images_;}
 private:
   Graph_lib::Point origin_{0, 0};
   int cell_size_{40};

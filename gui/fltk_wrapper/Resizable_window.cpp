@@ -53,4 +53,9 @@ int Resizable_window::handle(int event)
     return 0;
 }
 
+Graph_lib::Point Resizable_window::screen_position() const
+{
+    return Graph_lib::Point{x_root(), y_root()};
+}
+
 }  

@@ -1,4 +1,5 @@
 #include "GameWindow.h"
+#include "PromotionDialog.h"
 
 #include <iostream>
 #include <algorithm>
@@ -136,8 +137,50 @@ void GameWindow::handle_cell_click(Coord c)
     }
 
     case Outcome::NeedPromotion:
-        std::cout << "Promotion dialog is not implemented yet\n";
-        break;
+    {
+    PromotionDialog dialog{
+        Graph_lib::Point{300, 200},
+        80,
+        game_.state().current_move,
+        board_view_.piece_images(),
+        true
+    };
+
+    dialog.run_modal();
+
+    const auto selected = dialog.selected_figure();
+
+    if (selected)
+    {
+        switch (*selected)
+        {
+        case FigureType::Queen:
+            std::cout << "Queen\n";
+            break;
+
+        case FigureType::Rook:
+            std::cout << "Rook\n";
+            break;
+
+        case FigureType::Bishop:
+            std::cout << "Bishop\n";
+            break;
+
+        case FigureType::Knight:
+            std::cout << "Knight\n";
+            break;
+
+        default:
+            break;
+        }
+    }
+    else
+    {
+        std::cout << "No figure selected\n";
+    }
+
+    break;
+    }
 
     case Outcome::Impossible:
         if (own_figure)

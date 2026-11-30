@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 
 #include "Graph.h"
 #include "Piece_images.h"
@@ -33,6 +34,9 @@ public:
   void set_images (Piece_images* images) { images_ = images; }
 
   Flags flags;
+  void set_background(Graph_lib::Color color) { background_ = color;}
+
+void clear_background(){ background_.reset();}
 
 protected:
   void draw_lines () const override;
@@ -43,4 +47,5 @@ private:
   int size_{40};  
   const Figure* figure_ = nullptr;
   Piece_images* images_ = nullptr;
+  std::optional<Graph_lib::Color> background_;
 };

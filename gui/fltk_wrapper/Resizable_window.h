@@ -30,6 +30,7 @@ public:
   void resize (int x, int y, int w, int h) override;
   int handle (int event) override;
 
+  Graph_lib::Point screen_position() const;
 protected:
   virtual void on_resize (int w, int h) {}
 

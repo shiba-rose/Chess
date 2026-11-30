@@ -26,4 +26,5 @@ private:
   Game game_;
   std::optional<Coord> selected_cell_;
   BoardView board_view_{*this, game_.board(), "C:/project/Chess/assets"};
+  void handle_move_result(Coord from, Coord to, const MoveResult& result, bool promotion_retry = false);
 };

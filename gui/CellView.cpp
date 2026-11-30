@@ -11,7 +11,7 @@ bool is_occupied(const Figure* figure)
 void Cell::draw_lines() const
 {
   const bool light = (coord_.row + coord_.col) % 2 == 0;
-  const Graph_lib::Color base = light ? light_color : dark_color;
+  const Graph_lib::Color base = background_ ? *background_ : (light ? light_color : dark_color);
 
   // 1. фон клетки
   Graph_lib::fill_rect(origin_, size_, size_, base);

@@ -26,6 +26,7 @@ add_executable(
     gui/fltk_wrapper/GUI.cpp
     gui/fltk_wrapper/Window.cpp
     gui/fltk_wrapper/Resizable_window.cpp
+    gui/fltk_wrapper/Dialog_window.cpp
 
     gui/BoardView.cpp
     gui/GameWindow.cpp
@@ -33,6 +34,7 @@ add_executable(
     gui/StatusPanel.cpp
     gui/CellView.cpp
     gui/Piece_images.cpp
+    gui/PromotionDialog.cpp
 )
 
 target_include_directories(${TARGET} PRIVATE
