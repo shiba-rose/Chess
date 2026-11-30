@@ -2,7 +2,8 @@
 
 #include <FL/Fl.H>
 #include <FL/Enumerations.H>
-
+#include "Graph.h"
+#include <FL/fl_draw.H>
 namespace Graph_lib
 {
 
@@ -12,6 +13,8 @@ Dialog_window::Dialog_window( Point xy, int w, int h, const std::string& title)
     hide();
 
     border(false);
+    color(fl_rgb_color(255, 255, 255));
+
     set_modal();
 
     size_range(w, h, w, h);

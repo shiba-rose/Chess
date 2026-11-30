@@ -26,10 +26,10 @@ void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
     if (button != Graph_lib::Mouse_button::Left)
         return;
 
-    auto cell = board_view_.cell_at(p);
-
+     std::optional<Coord> cell = board_view_.cell_at(p);
     if (cell)
         handle_cell_click(*cell);
+        redraw();
 }
 
 void GameWindow::update_layout(int w, int h)
@@ -89,7 +89,6 @@ void GameWindow::handle_cell_click(Coord c)
         if (own_figure)
         {
             select_cell(c);
-            redraw();
         }
 
         return;
@@ -98,7 +97,6 @@ void GameWindow::handle_cell_click(Coord c)
     if (*selected_cell_ == c)
     {
         clear_selection();
-        redraw();
         return;
     }
 
@@ -106,8 +104,17 @@ void GameWindow::handle_cell_click(Coord c)
 
     MoveResult result = game_.try_move(from, c);
 
-    switch (result.outcome)
-    {
+    handle_move_result(from, c, result);
+}
+
+void GameWindow::handle_move_result(
+    Coord from,
+    Coord to,
+    const MoveResult& result,
+    bool promotion_retry)
+{
+    switch (result.outcome) {
+
     case Outcome::Done:
     case Outcome::Check:
     case Outcome::Checkmate:
@@ -116,14 +123,16 @@ void GameWindow::handle_cell_click(Coord c)
     {
         clear_selection();
 
-        board_view_.set_last_move(from, c);
+        board_view_.set_last_move(from, to);
 
-        if (result.outcome == Outcome::Check)
+        if (result.outcome == Outcome::Check) {
             board_view_.set_check(result.check_cell);
-        else
+        }
+        else {
             board_view_.set_check(std::nullopt);
+        }
 
-        if (result.outcome == Outcome::Checkmate)
+         if (result.outcome == Outcome::Checkmate)
             std::cout << "Checkmate\n";
 
         if (result.outcome == Outcome::Stalemate)
@@ -132,63 +141,81 @@ void GameWindow::handle_cell_click(Coord c)
         if (result.outcome == Outcome::Draw)
             std::cout << "Draw\n";
 
-        redraw();
         break;
     }
 
     case Outcome::NeedPromotion:
     {
-    PromotionDialog dialog{
-        Graph_lib::Point{300, 200},
-        80,
-        game_.state().current_move,
-        board_view_.piece_images(),
-        true
-    };
+        const int cell_size = board_view_.cell_size();
 
-    dialog.run_modal();
+        const Graph_lib::Point cell_position = board_view_.cell_origin(to);
 
-    const auto selected = dialog.selected_figure();
+        const Graph_lib::Point window_position = screen_position();
 
-    if (selected)
-    {
-        switch (*selected)
-        {
-        case FigureType::Queen:
-            std::cout << "Queen\n";
-            break;
+        Graph_lib::Point dialog_position{
+            window_position.x + cell_position.x,
+            window_position.y + cell_position.y
+        };
 
-        case FigureType::Rook:
-            std::cout << "Rook\n";
-            break;
+        const Color color = game_.state().current_move;
 
-        case FigureType::Bishop:
-            std::cout << "Bishop\n";
-            break;
+        // Белые выбирают фигуру сверху вниз.
+        // Чёрные — снизу вверх.
+        const bool grow_down = color == Color::White;
 
-        case FigureType::Knight:
-            std::cout << "Knight\n";
-            break;
+        if (!grow_down) {
+            dialog_position.y -= cell_size * 3;
+        }
 
-        default:
+        PromotionDialog dialog{
+            dialog_position,
+            cell_size,
+            color,
+            board_view_.piece_images(),
+            grow_down
+        };
+
+        // Ждём выбора фигуры или закрытия диалога.
+        dialog.run_modal();
+
+        const std::optional<FigureType> selected =
+            dialog.selected_figure();
+
+
+        if (!selected) {
             break;
         }
-    }
-    else
-    {
-        std::cout << "No figure selected\n";
-    }
 
-    break;
+        MoveResult promotion_result =
+            game_.try_move(from, to, *selected);
+
+
+        handle_move_result(from, to, promotion_result, true);
+
+        break;
     }
 
     case Outcome::Impossible:
-        if (own_figure)
-            select_cell(c);
-        else
+    {
+        if (promotion_retry) {
             clear_selection();
+            break;
+        }
 
-        redraw();
+        Figure figure = game_.board().at(to);
+
+        const bool own_figure =
+            !figure.is_empty() &&
+            figure.color == game_.state().current_move;
+
+        if (own_figure) {
+            select_cell(to);
+        }
+        else {
+            clear_selection();
+        }
+
         break;
+    }
     }
 }
