@@ -3,6 +3,7 @@
 #include <map>
 #include <random>
 #include <stdexcept>
+#include <cmath>
 
 #include "Graph.h"
 
@@ -428,6 +429,43 @@ void Image::draw_lines() const
     p->draw(point(0).x, point(0).y, w, h, cx, cy);
   else
     p->draw(point(0).x, point(0).y);
+}
+
+void fill_rect(Point xy, int w, int h, Color c)
+{
+  fl_color(c.as_int());
+  fl_rectf(xy.x, xy.y, w, h);
+}
+
+void fill_circle(Point center, int radius, Color c)
+{
+  fl_color(c.as_int());
+  fl_pie(center.x - radius, center.y - radius, 2 * radius, 2 * radius, 0, 360);
+}
+ 
+Color mix(Color a, Color b, double weight)
+{
+  return Color{static_cast<int>(fl_color_average(a.as_int(), b.as_int(), static_cast<float>(weight)))};
+} 
+
+
+Text_metrics measure_text(const std::string& text, Font font, int size)
+{
+    fl_font(font.as_int(), size);
+
+    return 
+    {
+        static_cast<int>(std::round(fl_width(text.c_str()))),
+        fl_height(),
+        fl_descent()
+    };
+}
+
+void draw_text(Point p, const std::string& text, Font font, int size, Color color)
+{
+    fl_font(font.as_int(), size);
+    fl_color(color.as_int());
+    fl_draw(text.c_str(), p.x, p.y);
 }
 
 }  // namespace Graph_lib

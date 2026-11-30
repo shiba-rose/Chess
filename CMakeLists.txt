@@ -33,6 +33,8 @@ add_executable(
     gui/GameWindow.cpp
     gui/PromotionDialog.cpp
     gui/StatusPanel.cpp
+    gui/Cell.cpp
+    gui/Piece_images.cpp
 )
 
 target_include_directories(${TARGET} PRIVATE

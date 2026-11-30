@@ -273,6 +273,10 @@ private:
   int h;  // height
 };
 
+void fill_rect (Point xy, int w, int h, Color c);
+void fill_circle (Point center, int radius, Color c);
+Color mix (Color a, Color b, double weight);  // weight: доля цвета a, от 0 до 1
+
 bool intersect (Point p1, Point p2, Point p3, Point p4);
 
 struct Open_polyline : Shape  // open sequence of lines
@@ -497,6 +501,18 @@ private:
   Fl_Image* p;
   Text fn;
 };
+
+
+struct Text_metrics
+{
+    int width;
+    int height;
+    int descent;
+};
+
+Text_metrics measure_text(const std::string& text, Font font, int size);
+
+void draw_text(Point p, const std::string& text, Font font, int size, Color color);
 
 }  // namespace Graph_lib
 

@@ -2,22 +2,21 @@
 
 #include <optional>
 #include <string>
+#include <array>
 
 #include "Board.h"
 #include "Graph.h"
 #include "Point.h"
 #include "Window.h"
 #include "types.h"
+#include "Colors.h"
+#include "Cell.h"
+#include "Piece_images.h"
 
-const Graph_lib::Color light_color =
-  Graph_lib::Color::rgb(240, 217, 181);
-
-const Graph_lib::Color dark_color =
-  Graph_lib::Color::rgb(181, 136, 99);
 
 class BoardView;
 
-class Board_squares : public Graph_lib::Shape
+/*class Board_squares : public Graph_lib::Shape
 {
 public:
   explicit Board_squares(const BoardView& view) : view_{view} {}
@@ -27,9 +26,9 @@ protected:
 
 private:
   const BoardView& view_;
-};
+};*/
 
-class Board_pieces : public Graph_lib::Shape
+/*class Board_pieces : public Graph_lib::Shape
 {
 public:
   Board_pieces(const BoardView& view, const Board& board, const std::string& assets_dir);
@@ -45,7 +44,7 @@ private:
   const BoardView& view_;
   const Board& board_;
   mutable Graph_lib::Vector_ref<Graph_lib::Image> images_;
-};
+};*/
 
 class Board_labels : public Graph_lib::Shape
 {
@@ -63,6 +62,7 @@ class BoardView
 {
 public:
   static constexpr int board_size = 8;
+  
 
   BoardView(Graph_lib::Window& win, const Board& board, const std::string& assets_dir);
 
@@ -73,10 +73,13 @@ public:
 
   int cell_size () const { return cell_size_; }
 
+  Cell& cell (Coord c) { return cells_[Board::get_index(c)]; }
+
 private:
   Graph_lib::Point origin_{0, 0};
   int cell_size_{40};
-  Board_squares squares_{*this};
+  std::array<Cell, board_size * board_size> cells_;
+  Piece_images images_;
   Board_labels labels_{*this};
-  Board_pieces pieces_;
+  
 };

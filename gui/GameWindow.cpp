@@ -12,6 +12,9 @@ GameWindow::GameWindow(
     : Graph_lib::Resizable_window{xy, w, h, title, 800, 600}
 {
     update_layout(w, h);
+    board_view_.cell(Coord{6, 4}).flags.selected = true;  // e2
+    board_view_.cell(Coord{4, 4}).flags.target = true;    // e4
+    board_view_.cell(Coord{7, 4}).flags.check = true;     // e1
 }
 
 void GameWindow::on_resize(int w, int h)

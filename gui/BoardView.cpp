@@ -5,7 +5,12 @@ void BoardView::set_layout(Graph_lib::Point origin, int cell_size)
 {
     origin_ = origin;
     cell_size_ = cell_size;
-    pieces_.set_cell_size(cell_size);
+
+    for (Cell& c : cells_)
+        c.set_rect(cell_origin(c.coord()), cell_size_);
+
+    images_.set_cell_size(cell_size);
+    
 }
 
 
@@ -38,14 +43,19 @@ BoardView::BoardView(
     const Board& board,
     const std::string& assets_dir
 )
-    : pieces_{*this, board, assets_dir}
+    : images_{assets_dir}
 {
-    win.attach(squares_);
-    win.attach(pieces_); 
+    for (int i = 0; i < board_size * board_size; ++i)
+    {
+        cells_[i].set_coord(Board::coord_of(i));
+        cells_[i].set_figure(&board.cells()[i]);
+        cells_[i].set_images(&images_);
+        win.attach(cells_[i]);
+    } 
     win.attach(labels_);
 }
 
-void Board_squares::draw_lines() const
+/*void Board_squares::draw_lines() const
 {
     for (int row = 0; row < 8; ++row)
 {
@@ -65,8 +75,8 @@ void Board_squares::draw_lines() const
         }
     }
 }
-
-Board_pieces::Board_pieces(
+*/
+/*Board_pieces::Board_pieces(
     const BoardView& view,
     const Board& board,
     const std::string& assets_dir
@@ -121,13 +131,14 @@ void Board_pieces::draw_lines() const
         images_[image_index].draw();
     }
 }
-
+*/
 void Board_labels::draw_lines() const
 {
     const int size = view_.cell_size();
-    const int margin = size / 25 -2;
+    const int margin = size / 25 - 2;
 
-    fl_font(Graph_lib::Font::helvetica_bold, size / 5);
+    const Graph_lib::Font font = Graph_lib::Font::helvetica_bold;
+    const int font_size = size / 5;
 
     for (int row = 0; row < 8; ++row)
     {
@@ -136,33 +147,38 @@ void Board_labels::draw_lines() const
             if (row != 7 && col != 0)
                 continue;
 
-            if ((row + col) % 2)
-                fl_color(light_color.as_int());
-            else
-                fl_color(dark_color.as_int());
+            Graph_lib::Color color =
+                (row + col) % 2 ? light_color : dark_color;
 
             Graph_lib::Point p = view_.cell_origin(Coord{row, col});
 
             if (row == 7)
             {
                 char letter = 'a' + col;
-                std::string text {letter};
+                std::string text{letter};
 
-                int x = p.x + size - margin
-                    - static_cast<int>(fl_width(text.c_str()));
-                int y = p.y + size - margin - fl_descent();
+                Graph_lib::Text_metrics metrics =
+                    Graph_lib::measure_text(text, font, font_size);
 
-                fl_draw(text.c_str(), x, y);
+                int x = p.x + size - margin - metrics.width;
+                int y = p.y + size - margin - metrics.descent;
+
+                Graph_lib::draw_text(
+                    {x, y}, text, font, font_size, color);
             }
 
             if (col == 0)
             {
                 std::string text = std::to_string(8 - row);
 
-                int x = p.x + margin;
-                int y = p.y + margin + fl_height() - fl_descent();
+                Graph_lib::Text_metrics metrics =
+                    Graph_lib::measure_text(text, font, font_size);
 
-                fl_draw(text.c_str(), x, y);
+                int x = p.x + margin;
+                int y = p.y + margin + metrics.height - metrics.descent;
+
+                Graph_lib::draw_text(
+                    {x, y}, text, font, font_size, color);
             }
         }
     }

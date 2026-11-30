@@ -1,0 +1,45 @@
+#pragma once
+
+#include "Graph.h"
+#include "Piece_images.h"
+#include "Point.h"
+#include "types.h"
+
+class Cell : public Graph_lib::Shape
+{
+public:
+  struct Flags
+  {
+    bool selected = false;
+    bool target = false;
+    bool check = false;
+  };
+
+  Cell() = default;
+
+  void set_coord (Coord c) { coord_ = c; }
+
+  Coord coord () const { return coord_; }
+
+  void set_rect (Graph_lib::Point origin, int size)
+  {
+    origin_ = origin;
+    size_ = size;
+  }
+
+  void set_figure (const Figure* figure) { figure_ = figure; }
+
+  void set_images (Piece_images* images) { images_ = images; }
+
+  Flags flags;
+
+protected:
+  void draw_lines () const override;
+
+private:
+  Coord coord_{0, 0};
+  Graph_lib::Point origin_{0, 0};
+  int size_{40};
+  const Figure* figure_ = nullptr;
+  Piece_images* images_ = nullptr;
+};
