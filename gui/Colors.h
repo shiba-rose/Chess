@@ -15,3 +15,9 @@ inline const double last_move_mix = 0.5;
 inline const double selected_mix = 0.5;
 inline const double check_mix = 0.8;
 inline const double target_mix = 0.2;
+
+inline const Graph_lib::Color background_color = Graph_lib::Color::rgb(24, 30, 42);
+inline const Graph_lib::Color panel_color = Graph_lib::Color::rgb(35, 44, 60);
+inline const Graph_lib::Color accent_color =Graph_lib::Color::rgb(190, 155, 95);
+inline const Graph_lib::Color text_color = Graph_lib::Color::rgb(235, 235, 235);
+inline const Graph_lib::Color subtitle_color = Graph_lib::Color::rgb(165, 175, 190);

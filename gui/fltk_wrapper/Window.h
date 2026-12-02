@@ -46,6 +46,7 @@ public:
   void hide_window();
   bool is_shown();
 
+  void set_resizable(bool enabled);
   
 protected:
   void draw ();

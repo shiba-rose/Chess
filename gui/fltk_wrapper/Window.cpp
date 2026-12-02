@@ -70,4 +70,9 @@ void wait_for_event()
 {
     Fl::wait();
 }
+
+void Window::set_resizable(bool enabled)
+{
+    resizable(enabled ? this : nullptr);
+}
 }  // namespace Graph_lib
