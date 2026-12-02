@@ -72,7 +72,7 @@ void MainMenu::play_callback(
     Graph_lib::Address pw
 )
 {
-    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& button =Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
     auto& menu = dynamic_cast<MainMenu&>(button.window());
 
