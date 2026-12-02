@@ -22,6 +22,21 @@ inline Offset operator-(Coord a, Coord b)
     return Offset{a.row - b.row, a.col - b.col}; 
 }
 
+inline Offset operator-(Offset a, Offset b)
+{
+    return Offset{a.drow - b.drow, a.dcol - b.dcol};
+}
+
+inline Offset operator+(Offset a, Offset b)
+{
+    return Offset{a.drow + b.drow, a.dcol + b.dcol};
+}
+
+inline Offset operator*(Offset a, int b)
+{
+    return Offset{a.drow * b, a.dcol * b};
+}
+
 inline bool operator==(const Coord& a, const Coord& b)
 {
     return (a.row == b.row) && (a.col == b.col);
@@ -29,6 +44,11 @@ inline bool operator==(const Coord& a, const Coord& b)
 
 enum class Color      { White, Black };
 enum class FigureType { None, Pawn, Knight, Bishop, Rook, Queen, King };
+
+inline Color invert_color(Color c) 
+{
+    return (c == Color::White) ? Color::Black : Color::White;
+}
 
 enum class MoveKind 
 {
@@ -47,10 +67,12 @@ struct Figure
 {
     FigureType type  = FigureType::None;
     Color      color = Color::White;           // при None игнорируется
-    bool is_empty() const { return type == FigureType::None; }
-    // Позволяет сделать проверку пустой клетки более читаемой
-    // game.board().at(Coord).is_empty()
 };
+
+inline bool operator==(const Figure& a, const Figure& b)
+{
+    return (a.color == b.color) && (a.type == b.type);
+}
 
 enum class GameStatus { InProgress, Checkmate, Stalemate, Draw };
 

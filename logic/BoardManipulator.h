@@ -6,6 +6,6 @@
 namespace BoardManipulator 
 {
 
-void apply(Board& board, Move move);   
+void apply(Board& board, const Move& move);   
 
 }

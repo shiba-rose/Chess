@@ -8,13 +8,13 @@ namespace
 
 void promtion(Board& board, Coord to, Figure prompt)
 {
-    if (!prompt.is_empty())
+    if (prompt.type != FigureType::None)
         board.add_figure(to, prompt);
 }
 
 void simple_move(Board& board, Coord from, Coord to, Figure figure = {})
 {
-    Figure moved_figure = board.at(from);
+    Figure moved_figure = board.at(from).figure;
 
     board.delete_figure(from);
     board.add_figure(to, moved_figure);
@@ -23,7 +23,7 @@ void simple_move(Board& board, Coord from, Coord to, Figure figure = {})
 
 void enpassant(Board& board, Coord from, Coord to, Coord enpass)
 {
-    Figure moved_figure = board.at(from);
+    Figure moved_figure = board.at(from).figure;
     board.delete_figure(from);
     board.add_figure(to, moved_figure);
     board.delete_figure(enpass);
@@ -31,19 +31,17 @@ void enpassant(Board& board, Coord from, Coord to, Coord enpass)
 
 void short_castling(Board& board, Coord from, Coord to)
 {
-    Figure moved_figure = board.at(from);
-
+    // Смещение ладьи
     simple_move(board, {from.row,7}, {from.row, 5});
-
+    // Смещение короля
     simple_move(board, from, to);
 }
 
 void long_castling(Board& board, Coord from, Coord to)
 {
-    Figure moved_figure = board.at(from);
-
+    // Смещение ладьи 
     simple_move(board, {from.row, 0}, {from.row, 3});
-
+    // Смещение короля
     simple_move(board, from, to);
 }
 

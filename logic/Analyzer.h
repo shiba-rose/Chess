@@ -1,3 +1,4 @@
+#pragma once
 
 #include <vector>
 
@@ -12,7 +13,7 @@ namespace Analyzer
 {
     // Функции поиска хода
     Move get_correct_move(const Board&, const State&, Coord c1, Coord c2);
-    std::vector<Coord> get_legal_moves(const Board&, const State&, Coord c1);
+    std::vector<Move> get_legal_moves(const Board&, const State&, Coord c1);
     
     // Функции анализа позиции
     MoveStatus get_move_status(const Board&, const State&, Move move);

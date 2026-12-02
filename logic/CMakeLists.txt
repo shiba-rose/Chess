@@ -12,18 +12,22 @@ add_library(chess_logic STATIC
     Game.cpp 
     History.cpp
     BoardManipulator.cpp
+    State.cpp
 )
 target_include_directories(chess_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Таргет 2: тестовый запуск (в init_for_tests.cpp должен быть main)
-add_executable(logic_test init_for_tests.cpp)
-target_link_libraries(logic_test PRIVATE chess_logic)
+add_executable(analyzer_test analyzer_test.cpp)
+target_link_libraries(analyzer_test PRIVATE chess_logic)
+
+# включить после исправления слоя с состоянием:
+# target_compile_definitions(analyzer_test PRIVATE ANALYZER_LOGIC_TESTS)
 
 # Предупреждения
 if(MSVC)
     target_compile_options(chess_logic PRIVATE /W4)
-    target_compile_options(logic_test PRIVATE /W4)
+    target_compile_options(analyzer_test PRIVATE /W4)
 else()
     target_compile_options(chess_logic PRIVATE -Wall -Wextra -Wpedantic)
-    target_compile_options(logic_test PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(analyzer_test PRIVATE -Wall -Wextra -Wpedantic)
 endif()
