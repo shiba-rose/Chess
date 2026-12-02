@@ -42,6 +42,11 @@ public:
 
   void put_on_top (Shape& s);  // put p on top of other shapes
 
+  void show_window();
+  void hide_window();
+  bool is_shown();
+
+  
 protected:
   void draw ();
 
@@ -53,6 +58,8 @@ private:
 };
 
 int gui_main ();  // invoke GUI library's main event loop
+
+void wait_for_event();
 
 inline int x_max () { return Fl::w(); }  // width of screen in pixels
 

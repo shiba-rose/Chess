@@ -51,4 +51,23 @@ void Window::put_on_top(Shape& s)
 
 int gui_main () { return Fl::run(); }
 
+void Window::show_window()
+{
+    Fl_Window::show();
+}
+
+void Window::hide_window()
+{
+    Fl_Window::hide();
+}
+
+bool Window::is_shown() 
+{
+    return shown();
+}
+
+void wait_for_event()
+{
+    Fl::wait();
+}
 }  // namespace Graph_lib

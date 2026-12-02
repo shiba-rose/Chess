@@ -10,8 +10,10 @@ GameWindow::GameWindow(
     int h,
     const std::string& title
 )
-    : Graph_lib::Resizable_window{xy, w, h, title, 800, 600}
+    : Graph_lib::Resizable_window{xy, w, h, title, 800, 600},
+    back_button_{Graph_lib::Point{750, 20}, 100, 40, "<- Menu",  back_callback}
 {
+    attach(back_button_);
     update_layout(w, h);
 }
 
@@ -218,4 +220,18 @@ void GameWindow::handle_move_result(
         break;
     }
     }
+}
+
+void GameWindow::back_callback(Graph_lib::Address, Graph_lib::Address pw)
+{
+    auto& button = Graph_lib::reference_to<Graph_lib::Button>(pw);
+
+    auto& game_window = dynamic_cast<GameWindow&>(button.window());
+
+    game_window.return_requested_ = true;
+}
+
+bool GameWindow::return_requested() const
+{
+    return return_requested_;
 }

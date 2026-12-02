@@ -35,6 +35,7 @@ add_executable(
     gui/CellView.cpp
     gui/Piece_images.cpp
     gui/PromotionDialog.cpp
+    gui/MainMenu.cpp
 )
 
 target_include_directories(${TARGET} PRIVATE
