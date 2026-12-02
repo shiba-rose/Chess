@@ -1,5 +1,6 @@
 #include "GameWindow.h"
 #include "PromotionDialog.h"
+#include "Colors.h"
 
 #include <iostream>
 #include <algorithm>
@@ -11,8 +12,9 @@ GameWindow::GameWindow(
     const std::string& title
 )
     : Graph_lib::Resizable_window{xy, w, h, title, 800, 600},
-    back_button_{Graph_lib::Point{750, 20}, 100, 40, "<- Menu",  back_callback}
+    back_button_{Graph_lib::Point{10, 10}, 1, 1, back_callback, background_color}
 {
+    set_background_color(game_background_color.as_int());
     attach(back_button_);
     update_layout(w, h);
 }
@@ -40,7 +42,7 @@ void GameWindow::update_layout(int w, int h)
 
     int board_area_width = w - history_width;
 
-    int cell_size = std::min(board_area_width, h) / BoardView::board_size;
+    int cell_size = std::min(board_area_width, h - 80) / BoardView::board_size;
 
     int board_pixels = cell_size * BoardView::board_size;
 
@@ -224,7 +226,7 @@ void GameWindow::handle_move_result(
 
 void GameWindow::back_callback(Graph_lib::Address, Graph_lib::Address pw)
 {
-    auto& button = Graph_lib::reference_to<Graph_lib::Button>(pw);
+    auto& button = Graph_lib::reference_to<Graph_lib::Arrow_button>(pw);
 
     auto& game_window = dynamic_cast<GameWindow&>(button.window());
 

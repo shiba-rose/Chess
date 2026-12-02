@@ -12,6 +12,54 @@ void Button::attach(Window& win)
   own = &win;
 }
 
+void Styled_button::attach(Window& win)
+{
+    auto* button = new Fl_Button{loc.x, loc.y, width, height, label.c_str()};
+
+    button->box(FL_ROUND_UP_BOX);
+
+    button->color(background_color_.as_int());
+    button->selection_color(pressed_color_.as_int());
+    button->labelcolor(foreground_color_.as_int());
+
+
+    button->labelfont(font_.as_int());
+    button->labelsize(font_size_);
+
+    button->callback(reinterpret_cast<Fl_Callback*>(do_it), this);
+
+    pw = button;
+    own = &win;
+}
+
+
+void Arrow_button::attach(Window& win)
+{
+    auto* button = new Fl_Button{
+        loc.x,
+        loc.y,
+        width,
+        height,
+        "\xe2\x80\xb9"
+    };
+
+    button->box(FL_NO_BOX);
+    button->color(background_color_.as_int());
+    button->selection_color(background_color_.as_int());
+    button->labelcolor(FL_DARK3);
+    button->labelfont(FL_HELVETICA);
+    button->labelsize(64);
+    button->clear_visible_focus();
+
+    button->callback(
+        reinterpret_cast<Fl_Callback*>(do_it),
+        this
+    );
+
+    pw = button;
+    own = &win;
+}
+
 int In_box::get_int()
 {
   Fl_Input& pi = reference_to<Fl_Input>(pw);

@@ -73,6 +73,22 @@ void wait_for_event()
 
 void Window::set_resizable(bool enabled)
 {
-    resizable(enabled ? this : nullptr);
+    if (enabled)
+    {
+        resizable(this);
+        size_range(0, 0, 0, 0);
+    }
+    else
+    {
+        resizable(nullptr);
+        size_range(w, h, w, h);
+    }
 }
+
+void Window::set_background_color(int color)
+{
+    Fl_Window::color(static_cast<Fl_Color>(color));
+    redraw();
+}
+
 }  // namespace Graph_lib

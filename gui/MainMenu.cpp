@@ -1,6 +1,6 @@
-
 #include "MainMenu.h"
 #include "Colors.h"
+
 #include <cstdlib>
 
 MainMenu::MainMenu(
@@ -11,25 +11,39 @@ MainMenu::MainMenu(
 )
     : Graph_lib::Window{xy, w, h, title},
 
-    background_{Graph_lib::Point{0, 0}, w, h},
-    panel_{ Graph_lib::Point{w / 2 - 260, h / 2 - 210}, 520, 420},
-    accent_{ Graph_lib::Point{w / 2 - 100, h / 2 - 125}, 200, 4 },
-    title_{Graph_lib::Point{w / 2 - 85, h / 2 - 75},"CHESS"},
-    subtitle_{Graph_lib::Point{w / 2 - 100, h / 2 - 40},"CLASSIC CHESS GAME"},
+    accent_{Graph_lib::Point{w / 2 - 140, h / 2 - 145}, 280, 4},
+    title_{Graph_lib::Point{w / 2 - 90, h / 2 - 180}, "CHESS"},
+    subtitle_{Graph_lib::Point{w / 2 - 95, h / 2 - 100}, "CLASSIC CHESS GAME"},
 
-    play_button_{Graph_lib::Point{w / 2 - 100, h / 2 + 25}, 200, 55, "Play", play_callback},
-    exit_button_{Graph_lib::Point{w / 2 - 100, h / 2 + 100}, 200 ,55, "Exit",exit_callback}
+    play_button_{
+        Graph_lib::Point{w / 2 - 110, h / 2 + 25},
+        220,
+        55,
+        "Play",
+        play_callback,
+        Graph_lib::Color::rgb(190, 155, 95),
+        Graph_lib::Color::rgb(24, 30, 42),
+        Graph_lib::Color::rgb(155, 120, 65),
+        Graph_lib::Font::helvetica_bold,
+        18
+    },
+
+    exit_button_{
+        Graph_lib::Point{w / 2 - 110, h / 2 + 100},
+        220,
+        55,
+        "Exit",
+        exit_callback,
+        Graph_lib::Color::rgb(48, 59, 78),
+        Graph_lib::Color::rgb(235, 235, 235),
+        Graph_lib::Color::rgb(65, 78, 98),
+        Graph_lib::Font::helvetica_bold,
+        18
+    }
 {
     set_resizable(false);
 
-
-    // Основной фон.
-    background_.set_fill_color(background_color);
-    background_.set_color(background_color);
-
-    // Центральная панель.
-    panel_.set_fill_color(panel_color);
-    panel_.set_color(panel_color);
+    set_background_color(background_color.as_int());
 
     // Декоративная линия.
     accent_.set_fill_color(accent_color);
@@ -45,9 +59,6 @@ MainMenu::MainMenu(
     subtitle_.set_font(Graph_lib::Font::helvetica);
     subtitle_.set_font_size(16);
 
-    // Добавляем элементы в окно.
-    attach(background_);
-    attach(panel_);
     attach(accent_);
     attach(title_);
     attach(subtitle_);
@@ -61,7 +72,7 @@ void MainMenu::play_callback(
     Graph_lib::Address pw
 )
 {
-    auto& button = Graph_lib::reference_to<Graph_lib::Button>(pw);
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
     auto& menu = dynamic_cast<MainMenu&>(button.window());
 

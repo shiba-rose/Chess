@@ -30,7 +30,8 @@ private:
   BoardView board_view_{*this, game_.board(), "C:/project/Chess/assets"};
   void handle_move_result(Coord from, Coord to, const MoveResult& result, bool promotion_retry = false);
 
-  Graph_lib::Button back_button_;
+  Graph_lib::Arrow_button back_button_; 
+  
   bool return_requested_ = false;
   static void back_callback( Graph_lib::Address, Graph_lib::Address);
 };

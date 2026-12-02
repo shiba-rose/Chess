@@ -76,6 +76,62 @@ struct Button : Widget
   void attach (Window&);
 };
 
+
+
+// Кнопка с настраиваемым оформлением.
+struct Styled_button : Button
+{
+    Styled_button(
+        Point xy,
+        int w,
+        int h,
+        const std::string& label,
+        Callback cb,
+        Color background,
+        Color foreground,
+        Color pressed,
+        Font font,
+        int font_size
+    )
+        : Button{xy, w, h, label, cb},
+          background_color_{background},
+          foreground_color_{foreground},
+          pressed_color_{pressed},
+          font_{font},
+          font_size_{font_size}
+    {}
+
+    void attach(Window& win) override;
+
+private:
+    Color background_color_;
+    Color foreground_color_;
+    Color pressed_color_;
+
+    Font font_;
+    int font_size_;
+};
+
+
+struct Arrow_button : Button
+{
+    Arrow_button(
+        Point xy,
+        int w,
+        int h,
+        Callback cb,
+        Color background
+    )
+        : Button{xy, w, h, "", cb},
+          background_color_{background}
+    {
+    }
+
+    void attach(Window& win) override;
+
+private:
+    Color background_color_;
+};
 //------------------------------------------------------------------------------
 
 struct In_box : Widget

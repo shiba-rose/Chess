@@ -47,7 +47,8 @@ public:
   bool is_shown();
 
   void set_resizable(bool enabled);
-  
+
+  void set_background_color(int color);
 protected:
   void draw ();
 
