@@ -4,12 +4,18 @@
 
 #include "types.h"
 
-class Cell
+class Cell 
 {
 public:
-    Figure figure {};
-    inline bool is_empty() const {return figure.type == FigureType::None;};
+    Figure figure = Figure {};
+    Coord coord;
+    inline bool is_empty() const { return figure.type == FigureType::None; };
 };
+
+inline bool operator==(const Cell& a, const Cell& b)
+{
+    return a.coord == b.coord;
+}
 
 class Board
 {
@@ -24,7 +30,7 @@ public:
     static bool  is_inside(Coord c);
     static bool  is_inside(int index);
     static Coord coord_of(int index);
-    static int get_index(Coord coord);
+    static int index_of(Coord coord);
 private:
     
     std::array<Cell, 64> cells_;

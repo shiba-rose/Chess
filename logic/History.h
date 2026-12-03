@@ -9,11 +9,10 @@
 class History 
 {
 public:
+    History() {}
+    void add_rec_to_history(const MoveRec& move);
 
-    // для тестов
-    void set_history(const std::vector<Move>& moves);
-
-    Move get_last_move() const;
+    MoveRec get_last_move() const;
 private:
-    std::vector<Move> moves_;
-};
+    std::vector<MoveRec> moves_ = {};
+}; 
