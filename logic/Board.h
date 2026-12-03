@@ -35,3 +35,4 @@ private:
     
     std::array<Cell, 64> cells_;
 };
+

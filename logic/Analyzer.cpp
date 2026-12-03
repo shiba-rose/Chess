@@ -619,4 +619,10 @@ GameStatus get_game_status(const Board& board, const State& state)
     return GameStatus::InProgress;
 }
 
+Coord get_king_cell(const Board& board, Color color)
+{
+    return anon_namespace::find_first_figure(board, Figure {FigureType::King, color}).coord;
 }
+
+}
+

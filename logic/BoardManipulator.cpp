@@ -79,10 +79,15 @@ std::vector<Coord> get_changed_cells(const Board& b1, const Board& b2)
     const std::array<Cell, 64>& c2 = b2.cells();
     for (int i = 0;i<64;++i)
     {
-        if (c1[i] == c2[i]) continue;
+        if (
+            c1[i].coord == c2[i].coord && 
+            c1[i].figure == c2[i].figure
+        ) 
+            continue;
         result.push_back(Board::coord_of(i));
     }
     return result;
 }
 
 }
+

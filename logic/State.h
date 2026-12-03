@@ -28,3 +28,5 @@ namespace StateManipulator
 {
     void update_state(const Board& board, State& state, Move move);
 }
+
+

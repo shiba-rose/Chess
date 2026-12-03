@@ -11,3 +11,4 @@ struct EmptyHistoryError    : ChessError { using ChessError::ChessError; };
 struct FigureNotFoundError    : ChessError { using ChessError::ChessError; };
 struct ImposibleTypeFigureError    : ChessError { using ChessError::ChessError; };
 struct GameStatusError    : ChessError { using ChessError::ChessError; };
+

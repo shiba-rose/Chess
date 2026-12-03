@@ -108,3 +108,4 @@ struct MoveRec
     MoveStatus status_1;
     MoveStatus status_2;
 };
+
