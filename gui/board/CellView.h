@@ -49,7 +49,7 @@ private:
   Coord coord_{0, 0};
   Graph_lib::Point origin_{0, 0};
   int size_{40};  
-  const Figure* figure_ = nullptr;
+  const Figure* figure = nullptr;
   Piece_images* images_ = nullptr;
   std::optional<Graph_lib::Color> background_;
 };
