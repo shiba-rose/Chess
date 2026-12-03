@@ -24,9 +24,9 @@ MainMenu::MainMenu(
         55,
         "Play",
         play_callback,
-        Graph_lib::Color::rgb(190, 155, 95),
-        Graph_lib::Color::rgb(24, 30, 42),
-        Graph_lib::Color::rgb(155, 120, 65),
+        theme::button_primary_color,
+        theme::button_primary_text,
+        theme::button_primary_pressed,
         Graph_lib::Font::helvetica_bold,
         18
     },
@@ -37,28 +37,28 @@ MainMenu::MainMenu(
         55,
         "Exit",
         exit_callback,
-        Graph_lib::Color::rgb(48, 59, 78),
-        Graph_lib::Color::rgb(235, 235, 235),
-        Graph_lib::Color::rgb(65, 78, 98),
+        theme::button_secondary_color,
+        theme::button_secondary_text,
+        theme::button_secondary_pressed,
         Graph_lib::Font::helvetica_bold,
         18
     }
 {
     set_resizable(false);
 
-    set_background_color(background_color.as_int());
+    set_background_color(theme::background_color.as_int());
 
     // Декоративная линия.
-    accent_.set_fill_color(accent_color);
-    accent_.set_color(accent_color);
+    accent_.set_fill_color(theme::accent_color);
+    accent_.set_color(theme::accent_color);
 
     // Заголовок.
-    title_.set_color(text_color);
+    title_.set_color(theme::text_color);
     title_.set_font(Graph_lib::Font::helvetica_bold);
     title_.set_font_size(48);
 
     // Подзаголовок.
-    subtitle_.set_color(subtitle_color);
+    subtitle_.set_color(theme::subtitle_color);
     subtitle_.set_font(Graph_lib::Font::helvetica);
     subtitle_.set_font_size(16);
 

@@ -12,9 +12,9 @@ GameWindow::GameWindow(
     const std::string& title
 )
     : Graph_lib::ResizableWindow{xy, w, h, title, 800, 600},
-    back_button_{Graph_lib::Point{10, -5}, 40, 40, back_callback, background_color}
+    back_button_{Graph_lib::Point{10, -5}, 40, 40, back_callback, theme::background_color}
 {
-    set_background_color(game_background_color.as_int());
+    set_background_color(theme::game_background_color.as_int());
     attach(back_button_);
     update_layout(w, h);
 }

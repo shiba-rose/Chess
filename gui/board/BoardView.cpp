@@ -55,83 +55,6 @@ BoardView::BoardView(
     win.attach(labels_);
 }
 
-/*void Board_squares::draw_lines() const
-{
-    for (int row = 0; row < 8; ++row)
-{
-        for (int col = 0; col < 8; ++col)
-        {
-            if ((row + col) % 2 == 0)
-                fl_color(light_color.as_int());
-
-            else
-                fl_color(dark_color.as_int());
-
-            auto p = view_.cell_origin(Coord{row, col});
-
-            fl_rectf(p.x, p.y,
-                view_.cell_size(),
-                view_.cell_size());
-        }
-    }
-}
-*/
-/*Board_pieces::Board_pieces(
-    const BoardView& view,
-    const Board& board,
-    const std::string& assets_dir
-)
-    : view_{view}, board_{board}
-{
-    const char* colors[] = {"w", "b"};
-    const char* figures[] = {"P", "N", "B", "R", "Q", "K"};
-
-    for (const char* color : colors) {
-        for (const char* figure : figures) {
-            std::string path = assets_dir + "/" + color + figure + ".svg";
-
-            images_.push_back(
-                new Graph_lib::Image{Graph_lib::Point{0, 0}, path}
-            );
-        }
-    }
-}
-
-
-void Board_pieces::set_cell_size(int cell_size)
-{
-    for (int i = 0; i < 12; ++i)
-        images_[i].set_size(cell_size, cell_size);
-}
-
-
-int Board_pieces::index_of(Figure f)
-{
-    if (f.is_empty()) return -1;
-
-    int type = static_cast<int>(f.type) - 1;
-
-    if (f.color == Color::White) return type;
-
-    return 6 + type;
-}
-
-
-void Board_pieces::draw_lines() const
-{
-    for (int i = 0; i < 64; ++i) {
-        Coord c = Board::coord_of(i);
-        Figure f = board_.at(c);
-
-        if (f.is_empty()) continue;
-
-        int image_index = index_of(f);
-
-        images_[image_index].set_position(view_.cell_origin(c));
-        images_[image_index].draw();
-    }
-}
-*/
 void Board_labels::draw_lines() const
 {
     const int size = view_.cell_size();
@@ -148,7 +71,7 @@ void Board_labels::draw_lines() const
                 continue;
 
             Graph_lib::Color color =
-                (row + col) % 2 ? light_color : dark_color;
+                (row + col) % 2 ? theme::light_color : theme::dark_color;
 
             Graph_lib::Point p = view_.cell_origin(Coord{row, col});
 
