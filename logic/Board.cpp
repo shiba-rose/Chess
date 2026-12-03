@@ -3,6 +3,7 @@
 #include <cassert>
 
 #include "Board.h"
+#include "errors.h"
 
 Board::Board() 
 {
@@ -16,22 +17,26 @@ Board::Board()
 
     for (int i = 0; i < 8; ++i)
     {
-        cells_[i] = Cell{Figure {back_rank[i], Color::Black}};
-        cells_[i+8] = Cell{Figure {FigureType::Pawn, Color::Black}};
-        cells_[i+56] = Cell{Figure {back_rank[i], Color::White}};
-        cells_[i+48] = Cell{Figure {FigureType::Pawn, Color::White}};
+        cells_[i] = Cell{ Figure {back_rank[i], Color::Black}, Board::coord_of(i) };
+        cells_[i+8] = Cell{ Figure {FigureType::Pawn, Color::Black}, Board::coord_of(i+8) };
+        cells_[i+16] = Cell{ Figure {}, Board::coord_of(i+16) };
+        cells_[i+24] = Cell{ Figure {}, Board::coord_of(i+24) };
+        cells_[i+32] = Cell{ Figure {}, Board::coord_of(i+32) };
+        cells_[i+40] = Cell{ Figure {}, Board::coord_of(i+40) };
+        cells_[i+56] = Cell{ Figure {back_rank[i], Color::White}, Board::coord_of(i+56) };
+        cells_[i+48] = Cell{ Figure {FigureType::Pawn, Color::White}, Board::coord_of(i + 48) };
     }
 }
 
-int Board::get_index(Coord c)
+int Board::index_of(Coord c)
 {
-    assert(is_inside(c));
+    if (!is_inside(c)) throw OutOfBoardError("coord outside board");
     return c.row * 8 + c.col;
 }
 
 Coord Board::coord_of(int index)
 {
-    assert(is_inside(index));
+    if (!is_inside(index)) throw OutOfBoardError("coord outside board");
     return Coord {index / 8, index % 8};
 }
 
@@ -48,26 +53,25 @@ bool Board::is_inside(int index)
 
 Cell Board::at(Coord c) const
 {
-    return cells_[get_index(c)];
+    return cells_[index_of(c)];
 }
 
 void Board::delete_figure(Coord c)
 {
-    cells_[get_index(c)] = Cell{Figure {
-        FigureType::None, Color::White
-    }};
+    cells_[index_of(c)].figure = Figure {};
 }
 
 void Board::add_figure(Coord c, Figure figure)
 {
-    cells_[get_index(c)] = Cell{figure};
+    cells_[index_of(c)].figure = figure;
 }
 
 void Board::clear()
 {
-    cells_.fill(Cell{Figure {
-        FigureType::None, Color::White
-    }});
+    for (Cell& cell : cells_)
+    {
+        cell.figure = Figure {};
+    }
 }
 
 const std::array<Cell, 64>& Board::cells() const

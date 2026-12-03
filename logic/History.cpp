@@ -3,15 +3,15 @@
 
 #include "types.h"
 #include "History.h"
-#include "move.h"
+#include "errors.h"
 
-Move History::get_last_move() const
+MoveRec History::get_last_move() const
 {
-    assert(moves_.size() != 0);
+    if (moves_.empty()) throw EmptyHistoryError("history is empty");
     return moves_[moves_.size()-1];
 }
 
-void History::set_history(const std::vector<Move>& moves)
+void History::add_rec_to_history(const MoveRec& move)
 {
-    moves_ = moves;
+    moves_.push_back(move);
 }
