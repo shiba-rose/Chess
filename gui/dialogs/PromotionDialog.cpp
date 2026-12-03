@@ -1,4 +1,4 @@
-#include "PromotionDialog.h"
+#include "dialogs/PromotionDialog.h"
 
 #include <stdexcept>
 
@@ -15,7 +15,7 @@ PromotionDialog::PromotionDialog(
     Piece_images* images,
     bool grow_down
 )
-    : Graph_lib::Dialog_window{
+    : Graph_lib::DialogWindow{
         position,
         cell_size,
         cell_size * 4,

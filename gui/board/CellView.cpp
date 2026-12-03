@@ -1,5 +1,5 @@
-#include "CellView.h"
-#include "Colors.h"
+#include "board/CellView.h"
+#include "theme/Colors.h"
 
 
 bool is_occupied(const Figure* figure)

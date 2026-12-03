@@ -1,4 +1,4 @@
-#include "Piece_images.h"
+#include "board/PieceImages.h"
 
 Piece_images::Piece_images(const std::string& assets_dir)
 {

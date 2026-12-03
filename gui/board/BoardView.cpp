@@ -1,4 +1,4 @@
-#include "BoardView.h"
+#include "board/BoardView.h"
 
 
 void BoardView::set_layout(Graph_lib::Point origin, int cell_size)

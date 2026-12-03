@@ -9,43 +9,17 @@
 #include "Graph.h"
 #include "Point.h"
 #include "Window.h"
+
 #include "types.h"
-#include "Colors.h"
-#include "CellView.h"
-#include "Piece_images.h"
+
+#include "theme/Colors.h"
+#include "board/CellView.h"
+#include "board/PieceImages.h"
 
 
 class BoardView;
 
-/*class Board_squares : public Graph_lib::Shape
-{
-public:
-  explicit Board_squares(const BoardView& view) : view_{view} {}
 
-protected:
-  void draw_lines () const override;
-
-private:
-  const BoardView& view_;
-};*/
-
-/*class Board_pieces : public Graph_lib::Shape
-{
-public:
-  Board_pieces(const BoardView& view, const Board& board, const std::string& assets_dir);
-
-  void set_cell_size (int cell_size);
-
-protected:
-  void draw_lines () const override;
-
-private:
-  static int index_of (Figure f);
-
-  const BoardView& view_;
-  const Board& board_;
-  mutable Graph_lib::Vector_ref<Graph_lib::Image> images_;
-};*/
 
 class Board_labels : public Graph_lib::Shape
 {

@@ -3,12 +3,15 @@
 #include <array>
 #include <optional>
 
-#include "Dialog_window.h"
-#include "CellView.h"
-#include "Piece_images.h"
+#include "DialogWindow.h"
+
 #include "types.h"
 
-class PromotionDialog : public Graph_lib::Dialog_window
+#include "board/CellView.h"
+#include "board/PieceImages.h"
+
+
+class PromotionDialog : public Graph_lib::DialogWindow
 {
 public:
     PromotionDialog(

@@ -1,5 +1,5 @@
-#include "MainMenu.h"
-#include "GameWindow.h"
+#include "screens/MainMenu.h"
+#include "screens/GameWindow.h"
 
 int main()
 {

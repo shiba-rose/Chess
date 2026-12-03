@@ -3,12 +3,15 @@
 #include <string>
 #include <optional>
 
-#include "BoardView.h"
-#include "Resizable_window.h"
 #include "Game.h"
 #include "GUI.h"
+#include "ResizableWindow.h"
 
-class GameWindow : public Graph_lib::Resizable_window
+#include "board/BoardView.h"
+
+
+
+class GameWindow : public Graph_lib::ResizableWindow
 {
 public:
   GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title);
@@ -27,7 +30,7 @@ private:
 
   Game game_;
   std::optional<Coord> selected_cell_;
-  BoardView board_view_{*this, game_.board(), "C:/project/Chess/assets"};
+  BoardView board_view_{*this, game_.board(), CHESS_ASSETS_DIR};
   void handle_move_result(Coord from, Coord to, const MoveResult& result, bool promotion_retry = false);
 
   Graph_lib::Arrow_button back_button_; 

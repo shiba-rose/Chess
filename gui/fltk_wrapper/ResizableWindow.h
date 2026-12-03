@@ -1,5 +1,4 @@
-#ifndef RESIZABLE_WINDOW_GUARD
-#define RESIZABLE_WINDOW_GUARD 1
+#pragma once
 
 #include <string>
 
@@ -15,10 +14,10 @@ enum class Mouse_button
     Right,
     Other
 };
-class Resizable_window : public Window
+class ResizableWindow : public Window
 {
 public:
-  Resizable_window(Point xy, int w, int h, const std::string& title, int min_w = 100, int min_h = 100);
+  ResizableWindow(Point xy, int w, int h, const std::string& title, int min_w = 100, int min_h = 100);
 
   int x_max () const { return Fl_Window::w(); }
   int y_max () const { return Fl_Window::h(); }
@@ -39,4 +38,3 @@ protected:
 
 }  
 
-#endif  

@@ -1,7 +1,10 @@
-#include "MainMenu.h"
-#include "Colors.h"
-
 #include <cstdlib>
+
+#include "screens/MainMenu.h"
+
+#include "theme/Colors.h"
+
+
 
 MainMenu::MainMenu(
     Graph_lib::Point xy,

@@ -1,6 +1,6 @@
-#include "GameWindow.h"
-#include "PromotionDialog.h"
-#include "Colors.h"
+#include "screens/GameWindow.h"
+#include "dialogs/PromotionDialog.h"
+#include "theme/Colors.h"
 
 #include <iostream>
 #include <algorithm>
@@ -11,8 +11,8 @@ GameWindow::GameWindow(
     int h,
     const std::string& title
 )
-    : Graph_lib::Resizable_window{xy, w, h, title, 800, 600},
-    back_button_{Graph_lib::Point{10, 10}, 40, 40, back_callback, background_color}
+    : Graph_lib::ResizableWindow{xy, w, h, title, 800, 600},
+    back_button_{Graph_lib::Point{10, -5}, 40, 40, back_callback, background_color}
 {
     set_background_color(game_background_color.as_int());
     attach(back_button_);

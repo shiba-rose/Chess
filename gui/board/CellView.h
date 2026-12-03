@@ -2,9 +2,13 @@
 #include <optional>
 
 #include "Graph.h"
-#include "Piece_images.h"
 #include "Point.h"
+
 #include "types.h"
+
+#include "board/PieceImages.h"
+
+
 
 class Cell : public Graph_lib::Shape
 {

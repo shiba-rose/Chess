@@ -7,7 +7,7 @@
 
 #include "Graph.h"
 #include "Window.h"
-#include "Resizable_window.h"
+#include "ResizableWindow.h"
 
 namespace Graph_lib {
 

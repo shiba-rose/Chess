@@ -1,14 +1,14 @@
-#include "Dialog_window.h"
-
 #include <FL/Fl.H>
 #include <FL/Enumerations.H>
 #include "Graph.h"
 #include <FL/fl_draw.H>
+
+#include "DialogWindow.h"
 namespace Graph_lib
 {
 
-Dialog_window::Dialog_window( Point xy, int w, int h, const std::string& title)
-    : Resizable_window{xy, w, h, title, w, h}
+DialogWindow::DialogWindow( Point xy, int w, int h, const std::string& title)
+    : ResizableWindow{xy, w, h, title, w, h}
 {
     hide();
 
@@ -22,19 +22,19 @@ Dialog_window::Dialog_window( Point xy, int w, int h, const std::string& title)
     show();
 }
 
-void Dialog_window::run_modal()
+void DialogWindow::run_modal()
 {
     while (shown() && Fl::wait())
     {
     }
 }
 
-void Dialog_window::close()
+void DialogWindow::close()
 {
     hide();
 }
 
-int Dialog_window::handle(int event)
+int DialogWindow::handle(int event)
 {
     if (event == FL_KEYDOWN && Fl::event_key() == FL_Escape)
     {
@@ -42,7 +42,7 @@ int Dialog_window::handle(int event)
         return 1;
     }
 
-    return Resizable_window::handle(event);
+    return ResizableWindow::handle(event);
 }
 
 }
