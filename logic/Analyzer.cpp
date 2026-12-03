@@ -2,6 +2,8 @@
 #include <vector>
 #include <array>
 #include <cassert>
+#include <cstdlib>
+#include <algorithm>
 
 #include "move.h"
 #include "Board.h"
@@ -9,6 +11,7 @@
 #include "types.h"
 #include "Analyzer.h"
 #include "BoardManipulator.h"
+#include "errors.h"
 
 // Внутренняя реализации анализатора
 
@@ -16,9 +19,6 @@ namespace anon_namespace
 {
 
 enum class RayType { Simple, OnlyTurn, OnlyBreak };
-
-using flags_check = std::array<bool, 2>;
-using flags_control_check = std::array<bool, 2>;
 
 struct Ray 
 {
@@ -28,6 +28,8 @@ struct Ray
     std::vector<Coord> coords {};
     RayType type = RayType::Simple;
 };
+
+enum class TypeCastling { Long, Short };
 
 // Заметим что смещения белых и черных пешек отлчиаются только знаком
 // Направления движения фигур
@@ -43,18 +45,81 @@ const std::array<std::vector<Offset>, 7> Directions = {{
     { {1,1},{1,-1},{-1,1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1} }     // King без рокировки
 }};
 
-Offset shift_king_short_catling = {2, 0};
-Offset shift_king_long_catling = {-2, 0};
-Offset shift_white_pawn_eat_left = {1, -1};
-Offset shift_white_pawn_eat_right = {1, 1};
+std::vector<Offset> shift_king_castling = {{0, -2}, {0, 2}};
+
+Offset shift_white_pawn_eat_left = {-1, 1};
+Offset shift_white_pawn_eat_right = {-1, -1};
+
+// Наборы фигур при которых выиграть невозможно
+
+std::vector<std::vector<Figure>> draw_sets_figure = {
+    {
+        Figure {FigureType::King, Color::White},  Figure {FigureType::King, Color::Black}
+    },
+    {
+        Figure {FigureType::King, Color::White},  Figure {FigureType::King, Color::Black},
+        Figure {FigureType::Bishop, Color::White}
+    },
+    {
+        Figure {FigureType::King, Color::White},  Figure {FigureType::King, Color::Black},
+        Figure {FigureType::Bishop, Color::Black}
+    },
+    {
+        Figure {FigureType::King, Color::White},  Figure {FigureType::King, Color::Black},
+        Figure {FigureType::Knight, Color::White}
+    },
+    {
+        Figure {FigureType::King, Color::White},  Figure {FigureType::King, Color::Black},
+        Figure {FigureType::Knight, Color::Black}
+    }
+};
 
 // Объявления основных функций
 
 std::vector<Ray> get_clean_board_moves(Coord c, Figure figure);
-std::vector<Move> get_with_collisions_moves(const Board& board, Coord c, Figure figure);
-std::vector<Move> get_with_logic_moves(const Board& board, const State& state, Coord c, Figure figure);
+std::vector<Move> get_with_collisions_moves(const Board& board, Coord c);
+std::vector<Move> get_with_logic_moves(const Board& board, const State& state, Coord c);
 
 // Служебные функции
+
+// Добивает вектор до нужно длины
+template<typename T>
+std::vector<T> fill_vector_for_len(std::vector<T>& a, int len, T base_elem)
+{
+    if (a.size() >= len) return a;
+    int q_need_elem = len - a.size();
+    for (int i = 0; i<q_need_elem:++i)
+    {
+        a.push_back(base_elem);
+    }
+    return a;
+}
+
+// Проверка на свопадение как мульти множеств (порядок не важен, кол-во важно)
+template<typename T>
+bool is_vector_eq_as_multiset(const std::vector<T>& a, const std::vector<T>& b)
+{
+    return std::is_permutation(a.begin(), a.end(), b.begin(), b.end()); // C++14
+}
+
+// Возвращает вектор всех фигур на доске
+std::vector<Figure> get_figures_from_board(const Board& b)
+{
+    std::vector<Figure> result = {};
+    for(Cell cell : b.cells())
+    {
+        if (cell.is_empty())
+            continue;
+
+        result.push_back(cell.figure);
+    }
+    return result;
+}
+
+bool is_type_figure(const Board& board, Coord c, FigureType type)
+{
+    return board.at(c).figure.type == type;
+}
 
 bool is_sliding(FigureType t)
 {
@@ -74,6 +139,8 @@ Move make_move(Coord from, Coord to, MoveKind kind)
 
 // Функции мелкой логики
 
+// Ищет заданную фигуру на доске
+// Если не нашла возвращает {-1, -1}
 Cell find_first_figure(const Board& board, Figure figure)
 {
     for (Cell c : board.cells())
@@ -81,22 +148,10 @@ Cell find_first_figure(const Board& board, Figure figure)
         if (c.figure == figure)
             return c;
     }
-    return Cell{Figure{}, {-1, -1}}; // Исключение
-}
-
-std::vector<Cell> find_all_figure(const Board& board, Figure figure)
-{
-    std::vector<Cell> result = {};
-    for (Cell c : board.cells())
-    {
-        if (c.figure == figure)
-            result.push_back(c);
-    }
-    return result;
+    throw FigureNotFoundError("figure not be find");
 }
 
 // клетка атакована фигурой цвета attacker_color 
-// количество боев фигур определенного цвета на клетку
 bool is_cell_attack(const Board& board, Coord coord, Color attacker_color) 
 {
     Board new_board = board;
@@ -114,7 +169,7 @@ bool is_cell_attack(const Board& board, Coord coord, Color attacker_color)
         if (figure.color != attacker_color) continue;
 
         std::vector<Move> moves = get_with_collisions_moves(
-            new_board, cell_iter.coord, figure
+            new_board, cell_iter.coord
         );
 
         for (const Move& move : moves)
@@ -129,43 +184,49 @@ bool is_cell_attack(const Board& board, Coord coord, Color attacker_color)
     return false;
 }
 
-flags_check is_in_check(const Board& board)
+// Вовзарщает под шахом ли король цвета c
+bool is_in_check_by_color(const Board& b, Color c)
 {
-    flags_check result = {false, false};
-    flags_control_check control = {true, true};
-
-    Cell king_white_cell = find_first_figure(
-        board, Figure {FigureType::King, Color::White}
-    );
-    Cell king_black_cell = find_first_figure(
-        board, Figure {FigureType::King, Color::Black}
-    );
-
-    if (king_white_cell.coord == Coord {-1, -1})
-        control[0] = false;
-    
-    if (king_black_cell.coord == Coord {-1, -1})
-        control[1] = false;    
- 
-    result = {
-        control[0] && is_cell_attack(board, king_white_cell.coord, Color::Black), 
-        control[1] && is_cell_attack(board, king_black_cell.coord, Color::White)
-    };
-
-    return result;
+    try 
+    {
+        Cell king_cell = find_first_figure(b, Figure {FigureType::King, c});
+        if (is_cell_attack(b, king_cell.coord, invert_color(c)))
+            return true;
+        return false;
+    } 
+    catch (FigureNotFoundError)
+    {
+        throw InvalidPositionError("king not be find");
+    }
 }
 
-bool is_long_castling(const Board& board, const State& state, Coord pos)
+// Возможна ли длинная рокировка pos - позиция короля
+bool is_castling_by_type(const Board& board, const State& state, TypeCastling tp)
 {
-    Color color = board.at(pos).figure.color;
+    Coord pos = find_first_figure(board, Figure {FigureType::King, state.current_move}).coord;
+    Color color = state.current_move;
 
-    if (
-        (color == Color::White && (state.white_king_moved || state.white_rook_a_moved)) ||
-        (color == Color::Black && (state.black_king_moved || state.black_rook_a_moved))
-    )
-        return false;
+    Offset shift = {0, -1}; // Изначаль шифт для длинной рокировки для короткой поменяем 
 
-    Offset shift = {0, -1};
+    if (tp == TypeCastling::Long)
+    {
+        if (
+            (color == Color::White && (state.white_king_moved || state.white_rook_a_moved)) ||
+            (color == Color::Black && (state.black_king_moved || state.black_rook_a_moved))
+        )
+            return false;
+    } else 
+    {
+        if (
+                (color == Color::White && (state.white_king_moved || state.white_rook_h_moved)) ||
+                (color == Color::Black && (state.black_king_moved || state.black_rook_h_moved)) 
+            )
+            return false;
+
+        shift = {0, 1};
+    }
+
+    
 
     if (is_cell_attack(board, pos, invert_color(color)))
         return false;
@@ -175,21 +236,21 @@ bool is_long_castling(const Board& board, const State& state, Coord pos)
     pos += shift;
     if (is_cell_attack(board, pos, invert_color(color)) || !board.at(pos).is_empty())
         return false;
+    pos += shift;
+    if(tp == TypeCastling::Long && !board.at(pos).is_empty())
+        return false;
 
     return true;
 }
 
+// Возможна ли короткая рокировка pos - позиция короля
 bool is_short_castling(const Board& board, const State& state, Coord pos)
 {
     Color color = board.at(pos).figure.color;
 
-    if (
-        (color == Color::White && (state.white_king_moved || state.white_rook_h_moved)) ||
-        (color == Color::Black && (state.black_king_moved || state.black_rook_h_moved))
-    )
-        return false;
+    
 
-    Offset shift = {0, -1};
+    Offset shift = {0, 1};
 
     if (is_cell_attack(board, pos, invert_color(color)))
         return false;
@@ -203,6 +264,7 @@ bool is_short_castling(const Board& board, const State& state, Coord pos)
     return true;
 }
 
+// Возможно ли взятие на проходе pos - позиция пешки
 bool is_enpassant(const Board& board, const State& state, Coord pos)
 {
     if (state.en_passant_target == Coord {-1, -1})
@@ -221,6 +283,7 @@ bool is_enpassant(const Board& board, const State& state, Coord pos)
 
 // Основновные функции
 
+// Возвращает возможные ходы на пустой доске
 std::vector<Ray> get_clean_board_moves(Coord c, Figure figure)
 {
     const std::vector<Offset>& directions = Directions[static_cast<std::size_t>(figure.type)];
@@ -281,12 +344,15 @@ std::vector<Ray> get_clean_board_moves(Coord c, Figure figure)
     return rays;
 }
 
+// Возвращает ходы с учетом коллизий реальной доски
+// Проверяет может ли пешка идти по диагонали
 // любой ход на клетку с чужой фигурой помечен как Break, включая взятие короля;
 // ход пешки вперёд не генерируется на занятую клетку, а по диагонали генерируется 
 // только при наличии там чужой фигуры 
-
-std::vector<Move> get_with_collisions_moves(const Board& board, Coord c, Figure figure)
+std::vector<Move> get_with_collisions_moves(const Board& board, Coord c)
 {
+    Figure figure = board.at(c).figure;
+
     std::vector<Ray> clean_board_moves = get_clean_board_moves(c, figure);
     std::vector<Move> moves;
 
@@ -337,7 +403,9 @@ std::vector<Move> get_with_collisions_moves(const Board& board, Coord c, Figure 
     return moves;
 }
 
-std::vector<Move> get_with_logic_moves(const Board& board, const State& state, Coord c, Figure figure)
+// Возращает ходы с логикой
+// Опирается на c
+std::vector<Move> get_with_logic_moves(const Board& board, const State& state, Coord c)
 {
     std::vector<Move> result = {};
     // 1 - Проверка возможности хода по состоянию
@@ -347,29 +415,31 @@ std::vector<Move> get_with_logic_moves(const Board& board, const State& state, C
     // Иницаилизация состояния
     // Задаю флаги проверки что бы по нескольку раз не просчитывать условия
 
-    flags_check checks = is_in_check(board);
+    bool check = is_in_check_by_color(board, state.current_move);
     Color play_color = state.current_move;
+    Figure figure = board.at(c).figure;
 
-    int index_color = int(play_color);
-    int index_invert_color = int(invert_color(play_color));
 
     // Следующий ход, а король соперника остался под шахом.
-    assert(checks[index_invert_color]);
-    // Фигура не текущего цвета
-    assert(figure.color == play_color);
+    if (is_in_check_by_color(board, invert_color(state.current_move)))
+        throw InvalidPositionError("opponent king is in check on our turn");
 
-    std::vector<Move> raw_move = get_with_collisions_moves(board, c, figure);
+    // Фигура не текущего цвета
+    if (figure.type == FigureType::None || figure.color != play_color)
+        return {};          // не ошибка, просто нет ходов
+
+    std::vector<Move> raw_move = get_with_collisions_moves(board, c);
 
     // Обработка рокировки
     if (figure.type == FigureType::King)
     {
-        if (is_long_castling(board, state, c))
+        if (is_castling_by_type(board, state, TypeCastling::Long))
         {
-            raw_move.push_back(make_move(c, c + shift_king_long_catling, MoveKind::LongCastling));
+            raw_move.push_back(make_move(c, c + shift_king_castling[int(TypeCastling::Long)], MoveKind::LongCastling));
         }
-        if (is_short_castling(board, state, c))
+        if (is_castling_by_type(board, state, TypeCastling::Short))
         {
-            raw_move.push_back(make_move(c, c + shift_king_short_catling, MoveKind::ShortCastling));
+            raw_move.push_back(make_move(c, c + shift_king_castling[int(TypeCastling::Short)], MoveKind::ShortCastling));
         }
     }
    
@@ -384,7 +454,7 @@ std::vector<Move> get_with_logic_moves(const Board& board, const State& state, C
             new_move.to = c + shift_white_pawn_eat_left*k;
 
             if (new_move.to.col != state.en_passant_target.col)
-                new_move.to = c + shift_white_pawn_eat_left*k;
+                new_move.to = c + shift_white_pawn_eat_right*k;
                 
             new_move.enpassant = state.en_passant_target;
             new_move.kind = MoveKind::EnPassant;
@@ -398,14 +468,70 @@ std::vector<Move> get_with_logic_moves(const Board& board, const State& state, C
         Board new_board = board;
         BoardManipulator::apply(new_board, move);
 
-        flags_check new_checks = is_in_check(new_board);
+        bool new_check = is_in_check_by_color(new_board, play_color);
 
         // проверяем наличе шаха после хода
-        if (new_checks[index_color]) continue;
+        if (new_check) continue;
 
         result.push_back(move);
     }
 
+    return result;
+
+}
+
+// Проверка пата для цвета state.current_move
+// Если короля нет InvalidPositionError
+bool is_stalemate(const Board& b, const State& s)
+{
+    Color c = s.current_move;
+
+    int count = 0;
+
+    for (Cell cell : b.cells())
+    {
+        if (cell.figure.color != c || cell.is_empty())
+            continue;
+        
+        if (get_with_logic_moves(b, s, cell.coord).size() == 0)
+            count++;
+        else
+            return false;     
+    }
+    if (count == 0)
+        throw InvalidPositionError("not be find no one figure current color");
+    return true;
+}
+
+// проверка мата для state.current_move
+bool is_checkmate(const Board& b, const State& s)
+{
+    Color curr_color = s.current_move;
+
+    bool check = anon_namespace::is_in_check_by_color(b, curr_color);
+
+    bool stalemate = is_stalemate(b, s);
+
+    if (check && stalemate)
+        return true;
+
+    return false;
+}
+
+// Проверка ничьи
+bool is_draw(const Board& b, const State& s)
+{
+    if (s.ply_count >= 300)
+        return true;
+
+    std::vector<Figure> curr_figures = get_figures_from_board(b);
+
+    for (std::vector<Figure> imp_fig : draw_sets_figure)
+    {
+        if (is_vector_eq_as_multiset(imp_fig, curr_figures))
+            return true;
+    }
+    return false;
 }
 
 }
@@ -420,27 +546,77 @@ Move get_correct_move(const Board& board, const State& state, Coord c1, Coord c2
         if (move.to == c2)
             return move;
     }
+    throw MoveNotFoundError("no legal move to this cell");
 }
 
-std::vector<Move> get_legal_moves(const Board&, const State&, Coord c1)
+std::vector<Move> get_legal_moves(const Board& board, const State& state, Coord c1)
 {
-
+    return anon_namespace::get_with_logic_moves(board, state, c1);
 }
     
 // Функции анализа позиции
-MoveStatus get_move_status(const Board& board, const State& state, Move move)
-{
-//     Board new_board = board;
-//     State new_state = state;
 
-//     StateManipulator::update_state(new_state, move);
-//     BoardManipulator::apply(new_board, move);
-    // не закончено
+std::vector<MoveStatus> get_move_status(const Board& board, const State& state, Move move)
+{
+
+    std::vector<MoveStatus> result = {};
+
+    Board new_board = board;
+    State new_state = state;
+
+    StateManipulator::update_state(new_board, new_state, move);
+    BoardManipulator::apply(new_board, move);
+
+    
+
+    if (new_state.status == GameStatus::Checkmate)
+    {
+        result.push_back(MoveStatus::Checkmate);
+        return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
+    }
+    else if (new_state.status == GameStatus::Draw || new_state.status == GameStatus::Stalemate)
+    {
+        result.push_back(MoveStatus::Draw);
+        return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
+    }
+
+    if (move.promtion != Figure {})
+    {
+        switch (move.promtion.type)
+        {
+            case FigureType::Queen:
+                result.push_back(MoveStatus::PQueen);
+                break;
+            case FigureType::Knight:
+                result.push_back(MoveStatus::PKnight);
+                break;
+            case FigureType::Bishop:
+                result.push_back(MoveStatus::PBishop);
+                break;
+            case FigureType::Rook:
+                result.push_back(MoveStatus::PRook);
+                break;
+            default:
+                throw ImposibleTypeFigure("imposible type figure in promption");
+        }
+    }
+
+    bool check = anon_namespace::is_in_check_by_color(new_board, new_state.current_move);
+    if (check) result.push_back(MoveStatus::Check);
+    
+    return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
 }
 
-GameStatus get_game_status(const Board&, const State&)
+GameStatus get_game_status(const Board& board, const State& state)
 {
-
+    if (anon_namespace::is_checkmate(board, state))
+        return GameStatus::Checkmate;
+    if (anon_namespace::is_stalemate(board, state))
+        return GameStatus::Stalemate;
+    if (anon_namespace::is_draw(board, state))
+        return GameStatus::Draw;
+    
+    return GameStatus::InProgress;
 }
 
 }

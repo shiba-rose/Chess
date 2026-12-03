@@ -4,10 +4,11 @@
 #include "types.h"
 #include "History.h"
 #include "move.h"
+#include "errors.h"
 
 MoveRec History::get_last_move() const
 {
-    assert(moves_.size() != 0);
+    if (moves_.empty()) throw EmptyHistoryError("history is empty");
     return moves_[moves_.size()-1];
 }
 

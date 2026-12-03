@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "move.h"
+#include "Board.h"
 
 struct State 
 {
@@ -16,7 +17,7 @@ struct State
     bool white_rook_a_moved = false, white_rook_h_moved = false;
     bool black_rook_a_moved = false, black_rook_h_moved = false;
 
-    // взятие на проходе: клетка, через которую только что прошла пешка
+    // взятие на проходе: клетка, на которой стоит пешка которая сделала двой ход
     Coord en_passant_target = {-1, -1};
 
     // ничья по длине партии: растёт после каждого полухода, при 300 будет Draw
@@ -25,7 +26,7 @@ struct State
 
 namespace StateManipulator
 {
-    void update_state(State& state, Move move);
+    void update_state(const Board& board, State& state, Move move);
 }
 
 

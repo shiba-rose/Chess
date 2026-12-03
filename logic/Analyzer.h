@@ -16,6 +16,6 @@ namespace Analyzer
     std::vector<Move> get_legal_moves(const Board&, const State&, Coord c1);
     
     // Функции анализа позиции
-    MoveStatus get_move_status(const Board&, const State&, Move move);
+    std::vector<MoveStatus> get_move_status(const Board&, const State&, Move move);
     GameStatus get_game_status(const Board&, const State&);
 }

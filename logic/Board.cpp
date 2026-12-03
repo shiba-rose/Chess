@@ -1,9 +1,9 @@
 
 #include <array>
 #include <cassert>
-#include <iostream>
 
 #include "Board.h"
+#include "errors.h"
 
 Board::Board() 
 {
@@ -30,13 +30,13 @@ Board::Board()
 
 int Board::index_of(Coord c)
 {
-    assert(is_inside(c));
+    if (!is_inside(c)) throw OutOfBoardError("coord outside board");
     return c.row * 8 + c.col;
 }
 
 Coord Board::coord_of(int index)
 {
-    assert(is_inside(index));
+    if (!is_inside(index)) throw OutOfBoardError("coord outside board");
     return Coord {index / 8, index % 8};
 }
 

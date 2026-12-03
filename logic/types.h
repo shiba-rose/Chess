@@ -41,6 +41,10 @@ inline bool operator==(const Coord& a, const Coord& b)
 {
     return (a.row == b.row) && (a.col == b.col);
 }
+inline bool operator!=(const Coord& a, const Coord& b)
+{
+    return !(a == b);
+}
 
 enum class Color      { White, Black };
 enum class FigureType { None, Pawn, Knight, Bishop, Rook, Queen, King };
@@ -59,8 +63,8 @@ enum class MoveKind
 
 enum class MoveStatus
 {
-    Check, Checkmate, Draw, PQueen, PRoot, 
-    PKnight, PBishop
+    Check, Checkmate, Draw, PQueen, PRook, 
+    PKnight, PBishop, None
 };
 
 struct Figure 
@@ -72,6 +76,11 @@ struct Figure
 inline bool operator==(const Figure& a, const Figure& b)
 {
     return (a.color == b.color) && (a.type == b.type);
+}
+
+inline bool operator!=(const Figure& a, const Figure& b)
+{
+    return !(a == b);
 }
 
 enum class GameStatus { InProgress, Checkmate, Stalemate, Draw };
@@ -96,6 +105,7 @@ struct MoveRec
     Coord from, to;
     Figure figure;
     MoveKind kind;
-    MoveStatus status;
+    MoveStatus status_1;
+    MoveStatus status_2;
 };
 
