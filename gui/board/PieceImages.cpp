@@ -23,7 +23,7 @@ void Piece_images::set_cell_size(int cell_size)
 
 Graph_lib::Image* Piece_images::image_for(Figure f)
 {
-  if (f.is_empty())
+  if (f.type == FigureType::None)
     return nullptr;
   return &images_[index_of(f)];
 }

@@ -49,7 +49,7 @@ public:
 
   int cell_size () const { return cell_size_; }
 
-  CellView& cell (Coord c) { return cells_[Board::get_index(c)]; }
+  CellView& cell (Coord c) { return cells_[Board::index_of(c)]; }
 
   void clear_selection();
   void set_check(std::optional<Coord> coord);

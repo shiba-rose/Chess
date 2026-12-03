@@ -32,8 +32,10 @@ void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
 
      std::optional<Coord> cell = board_view_.cell_at(p);
     if (cell)
+    {
         handle_cell_click(*cell);
         redraw();
+    }
 }
 
 void GameWindow::update_layout(int w, int h)
@@ -83,9 +85,9 @@ void GameWindow::handle_cell_click(Coord c)
     if (game_.state().status != GameStatus::InProgress)
         return;
 
-    Figure figure = game_.board().at(c);
+    Figure figure = game_.board().at(c).figure;
 
-    bool own_figure = !figure.is_empty() &&
+    bool own_figure = figure.type != FigureType::None &&
                       figure.color == game_.state().current_move;
 
     if (!selected_cell_)
@@ -206,10 +208,10 @@ void GameWindow::handle_move_result(
             break;
         }
 
-        Figure figure = game_.board().at(to);
+        Figure figure = game_.board().at(to).figure;
 
         const bool own_figure =
-            !figure.is_empty() &&
+            figure.type != FigureType::None &&
             figure.color == game_.state().current_move;
 
         if (own_figure) {

@@ -4,7 +4,7 @@
 
 bool is_occupied(const Figure* figure)
 {
-        return figure && !figure->is_empty();
+        return figure && figure->type != FigureType::None;
 }
 
 
