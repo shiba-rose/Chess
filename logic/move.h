@@ -2,7 +2,6 @@
 
 #include "types.h"
 
-enum class MoveKind { Turn, Break, Castling, EnPassant  };
 
 struct Move {
     Coord      from, to;

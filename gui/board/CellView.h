@@ -33,7 +33,7 @@ public:
     size_ = size;
   }
 
-  void set_figure (const Figure* figure) { figure_ = figure; }
+  void set_cell (const Cell* cell) { cell_ = cell; }
 
   void set_images (Piece_images* images) { images_ = images; }
 
@@ -49,7 +49,7 @@ private:
   Coord coord_{0, 0};
   Graph_lib::Point origin_{0, 0};
   int size_{40};  
-  const Figure* figure_ = nullptr;
+  const Cell* cell_ = nullptr;
   Piece_images* images_ = nullptr;
   std::optional<Graph_lib::Color> background_;
 };

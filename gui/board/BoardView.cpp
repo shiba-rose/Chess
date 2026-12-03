@@ -48,7 +48,7 @@ BoardView::BoardView(
     for (int i = 0; i < board_size * board_size; ++i)
     {
         cells_[i].set_coord(Board::coord_of(i));
-        cells_[i].set_figure(&board.cells()[i]);
+        cells_[i].set_cell(&board.cells()[i]);
         cells_[i].set_images(&images_);
         win.attach(cells_[i]);
     } 
