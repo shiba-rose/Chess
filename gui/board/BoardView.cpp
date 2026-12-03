@@ -6,7 +6,7 @@ void BoardView::set_layout(Graph_lib::Point origin, int cell_size)
     origin_ = origin;
     cell_size_ = cell_size;
 
-    for (Cell& c : cells_)
+    for (CellView& c : cells_)
         c.set_rect(cell_origin(c.coord()), cell_size_);
 
     images_.set_cell_size(cell_size);
@@ -109,7 +109,7 @@ void Board_labels::draw_lines() const
 
 void BoardView::clear_selection()
 {
-    for (Cell& c : cells_)
+    for (CellView& c : cells_)
     {
         c.flags.selected = false;
         c.flags.target = false;
@@ -143,7 +143,7 @@ void BoardView::set_last_move(Coord from, Coord to)
 
 void BoardView::clear_marks()
 {
-    for (Cell& c : cells_)
+    for (CellView& c : cells_)
     {
         c.flags.selected = false;
         c.flags.target = false;

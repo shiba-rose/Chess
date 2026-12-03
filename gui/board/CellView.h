@@ -10,7 +10,7 @@
 
 
 
-class Cell : public Graph_lib::Shape
+class CellView : public Graph_lib::Shape
 {
 public:
   struct Flags
@@ -21,7 +21,7 @@ public:
     bool last_move = false;
   };
 
-  Cell() = default;
+  CellView() = default;
 
   void set_coord (Coord c) { coord_ = c; }
 

@@ -49,7 +49,7 @@ public:
 
   int cell_size () const { return cell_size_; }
 
-  Cell& cell (Coord c) { return cells_[Board::get_index(c)]; }
+  CellView& cell (Coord c) { return cells_[Board::get_index(c)]; }
 
   void clear_selection();
   void set_check(std::optional<Coord> coord);
@@ -60,7 +60,7 @@ public:
 private:
   Graph_lib::Point origin_{0, 0};
   int cell_size_{40};
-  std::array<Cell, board_size * board_size> cells_;
+  std::array<CellView, board_size * board_size> cells_;
   Piece_images images_;
   Board_labels labels_{*this};
   std::optional<Coord> check_cell_;

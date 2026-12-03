@@ -38,7 +38,7 @@ private:
     bool grow_down_;
 
     std::array<Figure, 4> figures_;
-    std::array<Cell, 4> cells_;
+    std::array<CellView, 4> cells_;
 
     std::optional<FigureType> selected_figure_;
 };

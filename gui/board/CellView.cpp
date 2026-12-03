@@ -8,7 +8,7 @@ bool is_occupied(const Figure* figure)
 }
 
 
-void Cell::draw_lines() const
+void CellView::draw_lines() const
 {
   const bool light = (coord_.row + coord_.col) % 2 == 0;
   const Graph_lib::Color base = background_ ? *background_ : (light ? theme::light_color : theme::dark_color);
