@@ -88,7 +88,7 @@ std::vector<T> fill_vector_for_len(std::vector<T>& a, int len, T base_elem)
 {
     if (a.size() >= len) return a;
     int q_need_elem = len - a.size();
-    for (int i = 0; i<q_need_elem:++i)
+    for (int i = 0; i<q_need_elem;++i)
     {
         a.push_back(base_elem);
     }
@@ -580,9 +580,9 @@ std::vector<MoveStatus> get_move_status(const Board& board, const State& state, 
         return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
     }
 
-    if (move.promtion != Figure {})
+    if (move.promotion != Figure {})
     {
-        switch (move.promtion.type)
+        switch (move.promotion.type)
         {
             case FigureType::Queen:
                 result.push_back(MoveStatus::PQueen);
@@ -597,7 +597,7 @@ std::vector<MoveStatus> get_move_status(const Board& board, const State& state, 
                 result.push_back(MoveStatus::PRook);
                 break;
             default:
-                throw ImposibleTypeFigure("imposible type figure in promption");
+                throw ImposibleTypeFigureError("imposible type figure in promption");
         }
     }
 

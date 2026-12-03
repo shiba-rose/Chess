@@ -1,12 +1,13 @@
 
 #include <vector>
-#include <cassert>
 #include <algorithm>
+#include <iostream>
 
 #include "Game.h"
 #include "types.h"
-
-/* assert - программа вылетает если нарушено соглашение */
+#include "errors.h"
+#include "Analyzer.h"
+#include "BoardManipulator.h"
 
 Game::Game(const Board& board, const State& state)
 {
@@ -29,122 +30,83 @@ const History& Game::history() const
     return history_;
 }
 
-void Game::set_history(const std::vector<MoveRec> history)
-{
-    history_.set_history(history);
-}
-
 MoveResult Game::try_move(
     Coord from, Coord to, 
     FigureType promotion
 )
 {
     // проверка выхода за границы
-    assert(Board::is_inside(from) && Board::is_inside(to)); 
+    if (Board::is_inside(from) || Board::is_inside(to))
+        throw OutOfBoardError("'from' or 'to' out of board");
     // превращение в невозможную фигуру
-    assert(promotion != FigureType::King && promotion != FigureType::Pawn);
+    if (promotion == FigureType::King || promotion == FigureType::Pawn)
+        throw ImposibleTypeFigureError("imposible type figure for promption");
     // игра уже окончена
-    assert(state_.status == GameStatus::InProgress);
+    if (state_.status != GameStatus::InProgress)
+        throw GameStatusError("game is end nearly");
     // проверка наличия фиугры
-    assert(!board_.at(from).is_empty());
+    if (board_.at(from).is_empty())
+        throw FigureNotFoundError("from is empty");
     // Проверка на то что превращается именно пешка
-    assert((promotion != FigureType::None) ? board_.at(from).figure.type == FigureType::Pawn : 1);
+    if (promotion != FigureType::None && board_.at(from).figure.type != FigureType::Pawn)
+        throw ImposibleTypeFigureError("moved figure can't transformation");
     // Проверка можеть ли эта пешка превратиться по позиции ( стоит на пред последнем ряду )
-    assert((promotion != FigureType::None) ? ((state_.current_move == Color::White) ? to.row == 0 : to.row == 7 ) : 1);
+    if (promotion != FigureType::None && ((state_.current_move == Color::White) ? to.row == 0 : to.row == 7 ))
+        throw InvalidPositionError("pawn on this row can't transformation");
 
-    std::vector<Coord> legal_moves = legal_moves_from(from);
+    std::vector<Coord> legal_moves = {};
+    Move correct_move = {};
 
-    auto it = std::find(legal_moves.begin(), legal_moves.end(), to);
-
-    if (it == legal_moves.end())
+    try
+    {
+        legal_moves = legal_moves_from(from);
+        correct_move = Analyzer::get_correct_move(board_, state_, to, from);
+    }
+    catch (const MoveNotFoundError&)
     {
         return MoveResult {Outcome::Impossible};
-    } 
+    }
+    catch (const std::runtime_error& e)
+    {
+        std::cerr << e.what();
+        return MoveResult {Outcome::Impossible};
+    }
+    catch (...)
+    {
+        std::cerr << "undefined error";
+        return MoveResult {Outcome::Impossible};
+    }
 
-    std::vector<Coord> changed_cells {from, to};
-
-    Figure added_figure = board_.at(from).figure;
-
+    // добавляем promption
     if (promotion != FigureType::None)
     {
-        added_figure = Figure {promotion, state_.current_move};
-    } else if (
-        board_.at(from).figure.type == FigureType::Pawn &&
-        (to.row == ((state_.current_move == Color::Black) * 7))
-    )
-    {
-        return MoveResult {Outcome::NeedPromotion};
-    }
+        correct_move.promotion = Figure {promotion, state_.current_move};
+        Board old_board = board_;
+        BoardManipulator::apply(board_, correct_move);
+        StateManipulator::update_state(old_board, state_, correct_move);
 
-    if (!board_.at(to).is_empty())
-    {
-        state_.captured_figures.push_back(board_.at(to).figure);
-    }
+        std::vector<Coord> changed_cells = BoardManipulator::get_changed_cells(old_board, board_);
 
-    board_.delete_figure(from);
-    board_.add_figure(to, added_figure);
-    
-    state_.current_move = (state_.current_move == Color::White) ? Color::Black : Color::White;
-    state_.ply_count += 1;
+        if (state_.status == GameStatus::Checkmate)
+            return MoveResult {Outcome::Checkmate, changed_cells};
+        else if (state_.status == GameStatus::Stalemate)
+            return MoveResult {Outcome::Stalemate, changed_cells};
+        else if (state_.status == GameStatus::Draw)
+            return MoveResult {Outcome::Draw, changed_cells};
+        
+    }   
 
-    if (state_.ply_count >= 300)
-    {
-        state_.status = GameStatus::Draw;
-        return MoveResult { Outcome::Draw, changed_cells };
-    }
-
-    return MoveResult {
-            Outcome::Done, changed_cells
-        };
 }
 
 std::vector<Coord> Game::legal_moves_from(Coord from) const
 {
-    // проверка выхода за границы
-    assert(Board::is_inside(from)); 
-    // проверка окончания партии
-    assert(state_.status == GameStatus::InProgress);
+    std::vector<Move> moves = Analyzer::get_legal_moves(board_, state_, from);
+    std::vector<Coord> result = {};
 
-    Cell cell = board_.at(from);
-    Figure figure = cell.figure;
-    
-
-    // проверка наличия фигуры
-    assert(!cell.is_empty());
-    // проверка цвета фигры
-    assert(figure.color == state_.current_move);
-
-    Offset shift_up = Offset {-1, 0};
-    Offset shift_down = Offset {1, 0};
-
-    std::vector<Coord> prev_ans {};
-    
-    Coord prev_coord = from;
-    while (Board::is_inside(prev_coord))
+    for (Move move : moves)
     {
-        prev_coord += shift_up;
-        if (
-            Board::is_inside(prev_coord) &&
-            (board_.at(prev_coord).is_empty() ||
-             board_.at(prev_coord).figure.color != state_.current_move)
-        )
-        {
-            prev_ans.push_back(prev_coord);
-        }
+        result.push_back(move.to);
     }
 
-    prev_coord = from;
-    while (Board::is_inside(prev_coord))
-    {
-        prev_coord += shift_down;
-        if (
-            Board::is_inside(prev_coord) && 
-            (board_.at(prev_coord).is_empty() ||
-             board_.at(prev_coord).figure.color != state_.current_move)
-        )
-        {
-            prev_ans.push_back(prev_coord);
-        }
-    }
-    return prev_ans;
+    return result;
 }

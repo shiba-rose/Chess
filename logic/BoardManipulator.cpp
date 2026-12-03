@@ -2,6 +2,9 @@
 #include "types.h"
 #include "move.h"
 #include "BoardManipulator.h"
+#include "Board.h"
+
+#include <array>
 
 namespace 
 {
@@ -67,6 +70,19 @@ void apply(Board& board, const Move& move)
             long_castling(board, move.from, move.to);
             break;
     }
+}
+
+std::vector<Coord> get_changed_cells(const Board& b1, const Board& b2)
+{
+    std::vector<Coord> result = {};
+    const std::array<Cell, 64>& c1 = b1.cells();
+    const std::array<Cell, 64>& c2 = b2.cells();
+    for (int i = 0;i<64;++i)
+    {
+        if (c1[i] == c2[i]) continue;
+        result.push_back(Board::coord_of(i));
+    }
+    return result;
 }
 
 }

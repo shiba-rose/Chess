@@ -7,5 +7,5 @@
 struct Move {
     Coord      from, to, enpassant = {0, 0};
     MoveKind   kind = MoveKind::Turn;
-    Figure promtion = {};
+    Figure promotion = {};
 };

@@ -9,4 +9,6 @@ struct InvalidPositionError : ChessError { using ChessError::ChessError; };
 struct MoveNotFoundError    : ChessError { using ChessError::ChessError; };
 struct EmptyHistoryError    : ChessError { using ChessError::ChessError; };
 struct FigureNotFoundError    : ChessError { using ChessError::ChessError; };
-struct ImposibleTypeFigure    : ChessError { using ChessError::ChessError; };
+struct ImposibleTypeFigureError    : ChessError { using ChessError::ChessError; };
+struct GameStatusError    : ChessError { using ChessError::ChessError; };
+
