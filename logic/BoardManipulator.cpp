@@ -58,7 +58,7 @@ void apply(Board& board, const Move& move)
     switch (move.kind)
     {
         case MoveKind::Turn: case MoveKind::Break: 
-            simple_move(board, move.from, move.to, move.promtion);
+            simple_move(board, move.from, move.to, move.promotion);
             break;
         case MoveKind::EnPassant:
             enpassant(board, move.from, move.to, move.enpassant);
@@ -79,7 +79,11 @@ std::vector<Coord> get_changed_cells(const Board& b1, const Board& b2)
     const std::array<Cell, 64>& c2 = b2.cells();
     for (int i = 0;i<64;++i)
     {
-        if (c1[i] == c2[i]) continue;
+        if (
+            c1[i].coord == c2[i].coord && 
+            c1[i].figure == c2[i].figure
+        ) 
+            continue;
         result.push_back(Board::coord_of(i));
     }
     return result;

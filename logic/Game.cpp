@@ -36,7 +36,7 @@ MoveResult Game::try_move(
 )
 {
     // проверка выхода за границы
-    if (Board::is_inside(from) || Board::is_inside(to))
+    if (!Board::is_inside(from) || !Board::is_inside(to))
         throw OutOfBoardError("'from' or 'to' out of board");
     // превращение в невозможную фигуру
     if (promotion == FigureType::King || promotion == FigureType::Pawn)
@@ -51,51 +51,69 @@ MoveResult Game::try_move(
     if (promotion != FigureType::None && board_.at(from).figure.type != FigureType::Pawn)
         throw ImposibleTypeFigureError("moved figure can't transformation");
     // Проверка можеть ли эта пешка превратиться по позиции ( стоит на пред последнем ряду )
-    if (promotion != FigureType::None && ((state_.current_move == Color::White) ? to.row == 0 : to.row == 7 ))
+    if (promotion != FigureType::None && ((state_.current_move == Color::White) ? to.row != 0 : to.row != 7 ))
         throw InvalidPositionError("pawn on this row can't transformation");
 
-    std::vector<Coord> legal_moves = {};
     Move correct_move = {};
+    Figure figure = board_.at(from).figure;
 
     try
     {
-        legal_moves = legal_moves_from(from);
-        correct_move = Analyzer::get_correct_move(board_, state_, to, from);
+        correct_move = Analyzer::get_correct_move(board_, state_, from, to);
     }
     catch (const MoveNotFoundError&)
     {
         return MoveResult {Outcome::Impossible};
     }
-    catch (const std::runtime_error& e)
-    {
-        std::cerr << e.what();
-        return MoveResult {Outcome::Impossible};
-    }
-    catch (...)
-    {
-        std::cerr << "undefined error";
-        return MoveResult {Outcome::Impossible};
-    }
 
-    // добавляем promption
+    Board old_board = board_;
+    State old_state = state_;
+    std::vector<Coord> changed_cells;
+
     if (promotion != FigureType::None)
     {
         correct_move.promotion = Figure {promotion, state_.current_move};
-        Board old_board = board_;
         BoardManipulator::apply(board_, correct_move);
         StateManipulator::update_state(old_board, state_, correct_move);
 
-        std::vector<Coord> changed_cells = BoardManipulator::get_changed_cells(old_board, board_);
+        changed_cells = BoardManipulator::get_changed_cells(old_board, board_);
 
-        if (state_.status == GameStatus::Checkmate)
-            return MoveResult {Outcome::Checkmate, changed_cells};
-        else if (state_.status == GameStatus::Stalemate)
-            return MoveResult {Outcome::Stalemate, changed_cells};
-        else if (state_.status == GameStatus::Draw)
-            return MoveResult {Outcome::Draw, changed_cells};
+    } else
+    {
+        if ((figure == Figure {FigureType::Pawn, Color::White} && to.row == 0) ||
+            (figure == Figure {FigureType::Pawn, Color::Black} && to.row == 7))
+        {
+            BoardManipulator::apply(old_board, correct_move);
+            changed_cells = BoardManipulator::get_changed_cells(old_board, board_);
+            return MoveResult {Outcome::NeedPromotion, changed_cells};
+        }
+        else 
+        {
+            BoardManipulator::apply(board_, correct_move);
+            StateManipulator::update_state(old_board, state_, correct_move);
+            changed_cells = BoardManipulator::get_changed_cells(old_board, board_);
+        }
+    }
+
+    std::vector<MoveStatus> stats = Analyzer::get_move_status(old_board, old_state, correct_move);
+
+    MoveRec mr = MoveRec {from, to, figure, correct_move.kind, stats[0], stats[1]};
+
+    history_.add_rec_to_history(mr);
+
+    if (state_.status == GameStatus::Checkmate)
+        return MoveResult {Outcome::Checkmate, changed_cells};
+    else if (state_.status == GameStatus::Stalemate)
+        return MoveResult {Outcome::Stalemate, changed_cells};
+    else if (state_.status == GameStatus::Draw)
+        return MoveResult {Outcome::Draw, changed_cells};
         
-    }   
+    if (stats[0] == MoveStatus::Check || stats[1] == MoveStatus::Check)
+    {
+        return MoveResult {Outcome::Check, changed_cells, Analyzer::get_king_cell(board_, state_.current_move)};
+    }
 
+    return MoveResult {Outcome::Done, changed_cells};
 }
 
 std::vector<Coord> Game::legal_moves_from(Coord from) const
