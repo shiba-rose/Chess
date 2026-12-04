@@ -1,9 +1,9 @@
 
 #include <array>
-#include <cassert>
 
 #include "Board.h"
 #include "errors.h"
+#include "types.h"
 
 Board::Board() 
 {

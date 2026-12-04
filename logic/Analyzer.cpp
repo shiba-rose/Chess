@@ -243,27 +243,6 @@ bool is_castling_by_type(const Board& board, const State& state, TypeCastling tp
     return true;
 }
 
-// Возможна ли короткая рокировка pos - позиция короля
-bool is_short_castling(const Board& board, const State& state, Coord pos)
-{
-    Color color = board.at(pos).figure.color;
-
-    
-
-    Offset shift = {0, 1};
-
-    if (is_cell_attack(board, pos, invert_color(color)))
-        return false;
-    pos += shift;
-    if (is_cell_attack(board, pos, invert_color(color)) || !board.at(pos).is_empty())
-        return false;
-    pos += shift;
-    if (is_cell_attack(board, pos, invert_color(color)) || !board.at(pos).is_empty())
-        return false;
-
-    return true;
-}
-
 // Возможно ли взятие на проходе pos - позиция пешки
 bool is_enpassant(const Board& board, const State& state, Coord pos)
 {
