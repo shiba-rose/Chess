@@ -5,6 +5,7 @@
 #include <iostream>
 #include <algorithm>
 
+
 GameWindow::GameWindow(
     Graph_lib::Point xy,
     int w,
@@ -31,6 +32,7 @@ void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
 {
     if (button != Graph_lib::Mouse_button::Left)
         return;
+        
 
      std::optional<Coord> cell = board_view_.cell_at(p);
     if (cell)

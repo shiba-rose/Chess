@@ -1,6 +1,6 @@
 #include "board/PieceImages.h"
 
-Piece_images::Piece_images(const std::string& assets_dir)
+PieceImages::PieceImages(const std::string& assets_dir)
 {
   const std::string colors = "wb";
   const std::string pieces = "PNBRQK";
@@ -15,20 +15,20 @@ Piece_images::Piece_images(const std::string& assets_dir)
   }
 }
 
-void Piece_images::set_cell_size(int cell_size)
+void PieceImages::set_cell_size(int cell_size)
 {
   for (int i = 0; i < images_.size(); ++i)
     images_[i].set_size(cell_size, cell_size);
 }
 
-Graph_lib::Image* Piece_images::image_for(Figure f)
+Graph_lib::Image* PieceImages::image_for(Figure f)
 {
   if (f.type == FigureType::None)
     return nullptr;
   return &images_[index_of(f)];
 }
 
-int Piece_images::index_of(Figure f)
+int PieceImages::index_of(Figure f)
 {
   return static_cast<int>(f.color) * 6 + static_cast<int>(f.type) - 1;
 }

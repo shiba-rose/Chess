@@ -59,7 +59,7 @@ std::string HistoryView::status_text(MoveStatus s)
     case MoveStatus::PBishop:   return "=B";
     case MoveStatus::Check:     return "+";
     case MoveStatus::Checkmate: return "#";
-    case MoveStatus::Draw:      return " 1/2";
+    case MoveStatus::Draw:      return " ½ - ½";
     case MoveStatus::None:      return "";
     }
 

@@ -12,7 +12,7 @@ PromotionDialog::PromotionDialog(
     Graph_lib::Point position,
     int cell_size,
     Color color,
-    Piece_images* images,
+    PieceImages* images,
     bool grow_down
 )
     : Graph_lib::DialogWindow{

@@ -1,6 +1,10 @@
 #include "board/CellView.h"
 #include "theme/Colors.h"
 
+#include <chrono>
+#include <iostream>
+#include <algorithm>
+
 
 bool is_occupied(const Figure* figure)
 {
@@ -10,6 +14,7 @@ bool is_occupied(const Figure* figure)
 
 void CellView::draw_lines() const
 {
+  
   const bool light = (coord_.row + coord_.col) % 2 == 0;
   const Graph_lib::Color base = background_ ? *background_ : (light ? theme::light_color : theme::dark_color);
 
@@ -46,13 +51,41 @@ void CellView::draw_lines() const
     }
 
   // 6. фигура 
-  if (figure_ && images_)
-  {
+ if (figure_ && images_)
+{
     Graph_lib::Image* image = images_->image_for(*figure_);
+
     if (image)
     {
-      image->set_position(origin_);
-      image->draw();
+        auto start = std::chrono::steady_clock::now();
+
+        image->set_position(origin_);
+        image->draw();
+
+        auto end = std::chrono::steady_clock::now();
+
+        double ms =
+            std::chrono::duration<double, std::milli>(
+                end - start).count();
+
+        static double total = 0;
+        static double max_time = 0;
+        static int count = 0;
+
+        total += ms;
+        max_time = std::max(max_time, ms);
+        ++count;
+
+        if (count == 100)
+        {
+            std::cout
+                << "Image draw average: " << total / count
+                << " ms | Max: " << max_time << " ms\n";
+
+            total = 0;
+            max_time = 0;
+            count = 0;
+        }
     }
-  }
+}
 }
