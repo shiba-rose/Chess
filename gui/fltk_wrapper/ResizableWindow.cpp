@@ -18,6 +18,13 @@ void ResizableWindow::resize(int x, int y, int w, int h)
 
 int ResizableWindow::handle(int event)
 {
+
+    if (event == FL_MOUSEWHEEL)
+    {
+        on_scroll(Point{Fl::event_x(), Fl::event_y()}, Fl::event_dy());
+
+        return 1;
+    }
     const int base_result = Fl_Window::handle(event);
 
     if (base_result != 0)
@@ -40,13 +47,6 @@ int ResizableWindow::handle(int event)
         case FL_RIGHT_MOUSE:
             button = Mouse_button::Right;
             break;
-        }
-
-        if (event == FL_MOUSEWHEEL)
-        {
-            on_scroll(Point{Fl::event_x(), Fl::event_y()}, Fl::event_dy());
-
-            return 1;
         }
 
 
