@@ -34,6 +34,7 @@ protected:
   virtual void on_resize (int w, int h) {}
 
   virtual void on_click (Point p, Mouse_button button) {}
+  virtual void on_scroll (Point p, int dy) {}
 };
 
 }  

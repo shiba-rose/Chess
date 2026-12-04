@@ -16,6 +16,8 @@ GameWindow::GameWindow(
 {
     set_background_color(theme::game_background_color.as_int());
     attach(back_button_);
+    attach(history_view_);
+
     update_layout(w, h);
 }
 
@@ -38,6 +40,15 @@ void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
     }
 }
 
+void GameWindow::on_scroll(Graph_lib::Point p, int dy)
+{
+    if (!history_view_.contains(p))
+        return;
+
+    history_view_.scroll(dy);
+    redraw();
+}
+
 void GameWindow::update_layout(int w, int h)
 {
     int history_width = std::max(200, w / 4);
@@ -55,6 +66,14 @@ void GameWindow::update_layout(int w, int h)
     board_view_.set_layout(
         Graph_lib::Point{x, y},
         cell_size
+    );
+
+        const int history_margin = 10;
+
+    history_view_.set_rect(
+        Graph_lib::Point{board_area_width, y},
+        history_width - history_margin,
+        board_pixels
     );
 
     redraw();
@@ -127,7 +146,11 @@ void GameWindow::handle_move_result(
     case Outcome::Stalemate:
     case Outcome::Draw:
     {
+        moves_.push_back(game_.history().get_last_move());
+        history_view_.scroll_to_end();
+
         clear_selection();
+
 
         board_view_.set_last_move(from, to);
 

@@ -42,6 +42,14 @@ int ResizableWindow::handle(int event)
             break;
         }
 
+        if (event == FL_MOUSEWHEEL)
+        {
+            on_scroll(Point{Fl::event_x(), Fl::event_y()}, Fl::event_dy());
+
+            return 1;
+        }
+
+
         on_click(
             Point{Fl::event_x(), Fl::event_y()},
             button
