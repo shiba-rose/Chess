@@ -514,6 +514,8 @@ Text_metrics measure_text(const std::string& text, Font font, int size);
 
 void draw_text(Point p, const std::string& text, Font font, int size, Color color);
 
+bool is_visible(Point xy, int w, int h);
+
 }  // namespace Graph_lib
 
 #endif  // GRAPH_GUARD

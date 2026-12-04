@@ -468,4 +468,8 @@ void draw_text(Point p, const std::string& text, Font font, int size, Color colo
     fl_draw(text.c_str(), p.x, p.y);
 }
 
+bool is_visible(Point xy, int w, int h)
+{
+    return fl_not_clipped(xy.x, xy.y, w, h) != 0;
+}
 }  // namespace Graph_lib

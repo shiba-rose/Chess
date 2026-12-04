@@ -12,7 +12,7 @@ ResizableWindow::ResizableWindow(Point xy, int w, int h, const std::string& titl
 
 void ResizableWindow::resize(int x, int y, int w, int h)
 {
-  Fl_Window::resize(x, y, w, h);
+  Fl_Double_Window::resize(x, y, w, h);
   on_resize(w, h);
 }
 
@@ -25,7 +25,7 @@ int ResizableWindow::handle(int event)
 
         return 1;
     }
-    const int base_result = Fl_Window::handle(event);
+    const int base_result = Fl_Double_Window::handle(event);
 
     if (base_result != 0)
         return base_result;

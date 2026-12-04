@@ -2,10 +2,10 @@
 
 namespace Graph_lib {
 
-Window::Window(int ww, int hh, const std::string& title) : Fl_Window{ww, hh, title.c_str()}, w{ww}, h{hh} { init(); }
+Window::Window(int ww, int hh, const std::string& title) : Fl_Double_Window{ww, hh, title.c_str()}, w{ww}, h{hh} { init(); }
 
 Window::Window(Point xy, int ww, int hh, const std::string& title)
-    : Fl_Window{xy.x, xy.y, ww, hh, title.c_str()}, w{ww}, h{hh}
+    : Fl_Double_Window{xy.x, xy.y, ww, hh, title.c_str()}, w{ww}, h{hh}
 {
   init();
 }
@@ -20,7 +20,7 @@ void Window::init()
 
 void Window::draw()
 {
-  Fl_Window::draw();
+  Fl_Double_Window::draw();
   for (unsigned int i = 0; i < shapes.size(); ++i)
     shapes[i]->draw();
 }
@@ -53,12 +53,12 @@ int gui_main () { return Fl::run(); }
 
 void Window::show_window()
 {
-    Fl_Window::show();
+    Fl_Double_Window::show();
 }
 
 void Window::hide_window()
 {
-    Fl_Window::hide();
+    Fl_Double_Window::hide();
 }
 
 bool Window::is_shown() 
@@ -87,7 +87,7 @@ void Window::set_resizable(bool enabled)
 
 void Window::set_background_color(int color)
 {
-    Fl_Window::color(static_cast<Fl_Color>(color));
+    Fl_Double_Window::color(static_cast<Fl_Color>(color));
     redraw();
 }
 

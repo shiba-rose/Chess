@@ -1,8 +1,9 @@
 #include "screens/MainMenu.h"
 #include "screens/GameWindow.h"
-
+#include <cassert>
 int main()
 {
+    assert(0);
     MainMenu menu{
         Graph_lib::Point{100, 100},
         650,

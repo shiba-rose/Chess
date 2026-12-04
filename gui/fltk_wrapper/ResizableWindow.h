@@ -19,8 +19,8 @@ class ResizableWindow : public Window
 public:
   ResizableWindow(Point xy, int w, int h, const std::string& title, int min_w = 100, int min_h = 100);
 
-  int x_max () const { return Fl_Window::w(); }
-  int y_max () const { return Fl_Window::h(); }
+  int x_max () const { return Fl_Double_Window::w(); }
+  int y_max () const { return Fl_Double_Window::h(); }
 
   void set_label (const std::string& s) { copy_label(s.c_str()); }
 
