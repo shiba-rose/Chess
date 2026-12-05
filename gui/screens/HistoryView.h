@@ -23,10 +23,9 @@ public:
 
   bool contains (Graph_lib::Point p) const;
 
-  // rows > 0 — к новым ходам (вниз), rows < 0 — к старым (вверх)
+ 
   void scroll (int rows);
 
-  // вернуться к последнему ходу
   void scroll_to_end () { offset_ = 0; }
 
 protected:
@@ -54,5 +53,5 @@ private:
   Graph_lib::Point origin_{0, 0};
   int width_{200};
   int height_{400};
-  int offset_{0};   // на сколько строк прокручено вверх от конца списка
+  int offset_{0};   
 };

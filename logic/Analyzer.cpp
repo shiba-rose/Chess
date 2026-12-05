@@ -535,9 +535,12 @@ std::vector<Move> get_legal_moves(const Board& board, const State& state, Coord 
     
 // Функции анализа позиции
 
-std::vector<MoveStatus> get_move_status(const Board& board, const State& state, Move move)
+std::vector<MoveStatus> get_move_status(
+    const Board& board,
+    const State& state,
+    Move move
+)
 {
-
     std::vector<MoveStatus> result = {};
 
     Board new_board = board;
@@ -546,19 +549,7 @@ std::vector<MoveStatus> get_move_status(const Board& board, const State& state, 
     StateManipulator::update_state(new_board, new_state, move);
     BoardManipulator::apply(new_board, move);
 
-    
-
-    if (new_state.status == GameStatus::Checkmate)
-    {
-        result.push_back(MoveStatus::Checkmate);
-        return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
-    }
-    else if (new_state.status == GameStatus::Draw || new_state.status == GameStatus::Stalemate)
-    {
-        result.push_back(MoveStatus::Draw);
-        return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
-    }
-
+    // 1. Проверяем превращение пешки
     if (move.promotion != Figure {})
     {
         switch (move.promotion.type)
@@ -576,14 +567,43 @@ std::vector<MoveStatus> get_move_status(const Board& board, const State& state, 
                 result.push_back(MoveStatus::PRook);
                 break;
             default:
-                throw ImposibleTypeFigureError("imposible type figure in promption");
+                throw ImposibleTypeFigureError(
+                    "imposible type figure in promption"
+                );
         }
     }
 
-    bool check = anon_namespace::is_in_check_by_color(new_board, new_state.current_move);
-    if (check) result.push_back(MoveStatus::Check);
-    
-    return anon_namespace::fill_vector_for_len(result, 2, MoveStatus::None);
+    // 2. Проверяем завершение игры
+    if (new_state.status == GameStatus::Checkmate)
+    {
+        result.push_back(MoveStatus::Checkmate);
+        return anon_namespace::fill_vector_for_len(
+            result, 2, MoveStatus::None
+        );
+    }
+
+    if (
+        new_state.status == GameStatus::Draw ||
+        new_state.status == GameStatus::Stalemate
+    )
+    {
+        result.push_back(MoveStatus::Draw);
+        return anon_namespace::fill_vector_for_len(
+            result, 2, MoveStatus::None
+        );
+    }
+
+    // 3. Проверяем шах
+    bool check = anon_namespace::is_in_check_by_color(
+        new_board, new_state.current_move
+    );
+
+    if (check)
+        result.push_back(MoveStatus::Check);
+
+    return anon_namespace::fill_vector_for_len(
+        result, 2, MoveStatus::None
+    );
 }
 
 GameStatus get_game_status(const Board& board, const State& state)

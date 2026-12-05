@@ -14,6 +14,7 @@ BoardView::BoardView(
         cells_[i].set_images(&images_);
         win.attach(cells_[i]);
     }
+
     win.attach(labels_);
 }
 
@@ -22,8 +23,8 @@ void BoardView::set_layout(Graph_lib::Point origin, int cell_size)
     origin_ = origin;
     cell_size_ = cell_size;
 
-    for (CellView& c : cells_)
-        c.set_cell(cell_origin(c.coord()), cell_size_);
+    for (CellView& cell_view : cells_)
+        cell_view.set_cell(cell_origin(cell_view.coord()), cell_size_);
 
     images_.set_piece_size(cell_size);
     labels_.set_layout(origin, cell_size);
@@ -31,8 +32,10 @@ void BoardView::set_layout(Graph_lib::Point origin, int cell_size)
 
 Graph_lib::Point BoardView::cell_origin(Coord c) const
 {
-    return Graph_lib::Point(origin_.x + c.col * cell_size_,
-                            origin_.y + c.row * cell_size_);
+    return Graph_lib::Point{
+        origin_.x + c.col * cell_size_,
+        origin_.y + c.row * cell_size_
+    };
 }
 
 std::optional<Coord> BoardView::cell_at(Graph_lib::Point p) const
@@ -48,19 +51,31 @@ std::optional<Coord> BoardView::cell_at(Graph_lib::Point p) const
     return Coord{dy / cell_size_, dx / cell_size_};
 }
 
+void BoardView::select_cell(
+    Coord selected,
+    const std::vector<Coord>& targets
+)
+{
+    clear_selection();
+    cell(selected).flags.selected = true;
+
+    for (Coord target : targets)
+        cell(target).flags.target = true;
+}
+
 void BoardView::clear_selection()
 {
-    for (CellView& c : cells_)
+    for (CellView& cell_view : cells_)
     {
-        c.flags.selected = false;
-        c.flags.target = false;
+        cell_view.flags.selected = false;
+        cell_view.flags.target = false;
     }
 }
 
 void BoardView::set_check(std::optional<Coord> coord)
 {
-    for (CellView& c : cells_)
-        c.flags.check = false;
+    for (CellView& cell_view : cells_)
+        cell_view.flags.check = false;
 
     if (coord)
         cell(*coord).flags.check = true;
@@ -68,8 +83,8 @@ void BoardView::set_check(std::optional<Coord> coord)
 
 void BoardView::set_last_move(Coord from, Coord to)
 {
-    for (CellView& c : cells_)
-        c.flags.last_move = false;
+    for (CellView& cell_view : cells_)
+        cell_view.flags.last_move = false;
 
     cell(from).flags.last_move = true;
     cell(to).flags.last_move = true;
@@ -79,9 +94,9 @@ void BoardView::clear_marks()
 {
     clear_selection();
 
-    for (CellView& c : cells_)
+    for (CellView& cell_view : cells_)
     {
-        c.flags.check = false;
-        c.flags.last_move = false;
+        cell_view.flags.check = false;
+        cell_view.flags.last_move = false;
     }
 }
