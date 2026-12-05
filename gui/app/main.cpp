@@ -1,7 +1,9 @@
 #include "screens/MainMenu.h"
 #include "screens/GameWindow.h"
 #include <cassert>
+#include <iostream>
 int main()
+try
 {
     assert(0);
     MainMenu menu{
@@ -47,4 +49,9 @@ int main()
     }
 
     return 0;
+}
+catch (std::exception& e)
+{
+    std::cerr << "Exception: " << e.what() << std::endl;
+    return 1;
 }

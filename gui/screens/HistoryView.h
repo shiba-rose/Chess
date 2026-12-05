@@ -14,7 +14,7 @@ class HistoryView : public Graph_lib::Shape
 public:
   explicit HistoryView(const std::vector<MoveRec>& moves) : moves_{moves} {}
 
-  void set_rect (Graph_lib::Point origin, int w, int h)
+  void set_cell (Graph_lib::Point origin, int w, int h)
   {
     origin_ = origin;
     width_ = w;

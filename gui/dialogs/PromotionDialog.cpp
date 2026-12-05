@@ -41,7 +41,7 @@ PromotionDialog::PromotionDialog(
         const int figure_index = grow_down_ ? i : 3 - i;
 
         cells_[i].set_coord(Coord{i, 0});
-        cells_[i].set_rect(
+        cells_[i].set_cell(
             Graph_lib::Point{0, i * cell_size_},
             cell_size_
         );

@@ -72,7 +72,7 @@ void GameWindow::update_layout(int w, int h)
 
     const int history_margin = 10;
 
-    history_view_.set_rect(
+    history_view_.set_cell(
         Graph_lib::Point{board_area_width, y},
         history_width - history_margin,
         board_pixels

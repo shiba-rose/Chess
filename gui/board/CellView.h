@@ -17,6 +17,8 @@ struct Flags
     bool last_move = false;
 };
 
+inline const int capture_marker_radius_percent = 45;
+inline const int move_marker_radius_divisor = 6;
 class CellView : public Graph_lib::Shape
 {
 public:
@@ -28,7 +30,7 @@ public:
 
     Coord coord () const { return coord_; }
 
-    void set_rect (Graph_lib::Point origin, int size)
+    void set_cell (Graph_lib::Point origin, int size)
     {
       origin_ = origin;
       size_ = size;
@@ -38,19 +40,18 @@ public:
 
     void set_images (PieceImages* images) { images_ = images; }
 
-    
     void set_background(Graph_lib::Color color) { background_ = color;}
 
-    void clear_background(){ background_.reset();}
-
-  protected:
+protected:
     void draw_lines () const override;
 
-  private:
+private:
     Coord coord_{0, 0};
     Graph_lib::Point origin_{0, 0};
     int size_{40};  
+
     const Figure* figure_ = nullptr;
     PieceImages* images_ = nullptr;
+
     std::optional<Graph_lib::Color> background_;
   };

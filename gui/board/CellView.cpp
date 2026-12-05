@@ -1,93 +1,64 @@
 #include "board/CellView.h"
 #include "theme/Colors.h"
 
-#include <chrono>
-#include <iostream>
-#include <algorithm>
-
-
-bool is_occupied(const Figure* figure)
-{
-        return figure && figure->type != FigureType::None;
-}
-
-
 void CellView::draw_lines() const
-{
-  if (!Graph_lib::is_visible(origin_, size_, size_))
-    return;
+{   
+    // Фон
+    const bool light = (coord_.row + coord_.col) % 2 == 0;
 
-  const bool light = (coord_.row + coord_.col) % 2 == 0;
-  const Graph_lib::Color base = background_ ? *background_ : (light ? theme::light_color : theme::dark_color);
+    const Graph_lib::Color base = background_ ? *background_ 
+      : (light ? theme::light_color : theme::dark_color);
 
-  // 1. фон клетки
-  Graph_lib::fill_rect(origin_, size_, size_, base);
+    
+    Graph_lib::Color cell_color = base;
 
-   // 2. Последний ход
-    if (flags.last_move)Graph_lib::fill_rect(origin_, size_, size_,
-      Graph_lib::mix(theme::last_move_color, base, theme::last_move_mix));
+    if (flags.last_move)
+    {
+      cell_color = Graph_lib::mix( theme::last_move_color, base, theme::last_move_mix);
+    }
 
-  // 3. выбранная клетка
-  if (flags.selected)
-    Graph_lib::fill_rect(origin_, size_, size_, Graph_lib::mix(theme::selected_color, base, theme::selected_mix));
+    if (flags.selected)
+    {
+      cell_color = Graph_lib::mix(
+        theme::selected_color, base, theme::selected_mix);
+    }
+    
+    if (flags.check)
+    {
+      cell_color = Graph_lib::mix(theme::check_color, base, theme::check_mix);
+    }
 
-  // 4. шах перекрывает выбор
-  if (flags.check)
-    Graph_lib::fill_rect(origin_, size_, size_, Graph_lib::mix(theme::check_color, base, theme::check_mix));
+    Graph_lib::fill_rect(origin_, size_, size_, cell_color);
 
-  // 5. Возможный ход
+    // Маркер возможного хода
     if (flags.target)
     {
-        const Graph_lib::Point center{origin_.x + size_ / 2, origin_.y + size_ / 2};
-        const Graph_lib::Color target = Graph_lib::mix(theme::target_color, base, theme::target_mix);
+      const Graph_lib::Point center{origin_.x + size_ / 2, origin_.y + size_ / 2};
 
-        if (is_occupied(figure_))
-        {
-            Graph_lib::fill_circle(center, size_ * 45 / 100, target);
-        }
+      const Graph_lib::Color target_color =
+        Graph_lib::mix(theme::target_color, base, theme::target_mix);
 
-        else
-        {
-            Graph_lib::fill_circle(center,size_ / 6, target);
-        }
+      if (figure_ && figure_->type != FigureType::None)
+      {
+          Graph_lib::fill_rect(origin_, size_, size_, target_color);
+          Graph_lib::fill_circle(center, size_ * capture_marker_radius_percent / 100, cell_color);
+      }
+
+      else
+      {
+        Graph_lib::fill_circle(center, size_ / move_marker_radius_divisor, target_color);
+      }
     }
 
-  // 6. фигура 
- if (figure_ && images_)
-{
-    Graph_lib::Image* image = images_->image_for(*figure_);
-
-    if (image)
+    // Фигура
+    if (figure_ && images_)
     {
-        auto start = std::chrono::steady_clock::now();
+      Graph_lib::Image* image = images_->image_for(*figure_);
 
+      if (image)
+      {
         image->set_position(origin_);
         image->draw();
-
-        auto end = std::chrono::steady_clock::now();
-
-        double ms =
-            std::chrono::duration<double, std::milli>(
-                end - start).count();
-
-        static double total = 0;
-        static double max_time = 0;
-        static int count = 0;
-
-        total += ms;
-        max_time = std::max(max_time, ms);
-        ++count;
-
-        if (count == 100)
-        {
-            std::cout
-                << "Image draw average: " << total / count
-                << " ms | Max: " << max_time << " ms\n";
-
-            total = 0;
-            max_time = 0;
-            count = 0;
-        }
+      }
     }
-}
 }

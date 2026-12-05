@@ -7,9 +7,9 @@ void BoardView::set_layout(Graph_lib::Point origin, int cell_size)
     cell_size_ = cell_size;
 
     for (CellView& c : cells_)
-        c.set_rect(cell_origin(c.coord()), cell_size_);
+        c.set_cell(cell_origin(c.coord()), cell_size_);
 
-    images_.set_cell_size(cell_size);
+    images_.set_piece_size(cell_size);
     
 }
 

@@ -14,16 +14,18 @@ public:
     PieceImages(const PieceImages&) = delete;
     PieceImages& operator= (const PieceImages&) = delete;
 
-    void set_cell_size (int cell_size);
+    void set_piece_size (int cell_size);
 
     Graph_lib::Image* image_for (Figure f);
 
 
 
 private:
-    std::vector<std::string> pieces_vec = {
-        "Pawn", "Knight", "Bishop", "Rook", "Queen", "King"};
-    std::vector<std::string> color_vec = {"White", "Black"};
+    static const std::vector<FigureType> piece_types_;
+    static const std::vector<Color> colors_;
+
+    static char color_letter(Color color);
+    static char piece_letter(FigureType type);
     
     Graph_lib::Vector_ref<Graph_lib::Image> images_;
 
