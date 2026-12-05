@@ -1,10 +1,10 @@
 #include "board/CellView.h"
 #include "theme/Colors.h"
-
+#include "theme/SizeRatios.h"
 void CellView::draw_lines() const
 {   
     // Фон
-    const bool light = (coord_.row + coord_.col) % 2 == 0;
+    const bool light = is_light_square(coord_);
 
     const Graph_lib::Color base = background_ ? *background_ 
       : (light ? theme::light_color : theme::dark_color);
@@ -41,12 +41,12 @@ void CellView::draw_lines() const
       if (figure_ && figure_->type != FigureType::None)
       {
           Graph_lib::fill_rect(origin_, size_, size_, target_color);
-          Graph_lib::fill_circle(center, size_ * capture_marker_radius_percent / 100, cell_color);
+          Graph_lib::fill_circle(center, size_ * theme::capture_marker_radius_percent / 100, cell_color);
       }
 
       else
       {
-        Graph_lib::fill_circle(center, size_ / move_marker_radius_divisor, target_color);
+        Graph_lib::fill_circle(center, size_ / theme::move_marker_radius_divisor, target_color);
       }
     }
 

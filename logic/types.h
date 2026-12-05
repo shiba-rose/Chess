@@ -3,6 +3,12 @@
 #include <vector>
 
 struct Coord { int row, col; };                // (0,0) = a8 (левый верхний угол), row уменьшается к чёрным
+
+inline bool is_light_square(Coord c)
+{
+    return (c.row + c.col) % 2 == 0;
+}
+
 struct Offset { int drow, dcol; };
 
 inline Coord operator+(Coord a, Offset b) 

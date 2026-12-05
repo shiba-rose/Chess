@@ -38,6 +38,7 @@ add_executable(chess
     board/BoardView.cpp
     board/CellView.cpp
     board/PieceImages.cpp
+    board/BoardLabels.cpp
  
     dialogs/PromotionDialog.cpp
 )

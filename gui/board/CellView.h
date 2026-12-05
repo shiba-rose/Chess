@@ -17,8 +17,7 @@ struct Flags
     bool last_move = false;
 };
 
-inline const int capture_marker_radius_percent = 45;
-inline const int move_marker_radius_divisor = 6;
+
 class CellView : public Graph_lib::Shape
 {
 public:
