@@ -10,17 +10,13 @@
 #include "board/CellView.h"
 #include "board/PieceImages.h"
 
-
 class PromotionDialog : public Graph_lib::DialogWindow
 {
 public:
-    PromotionDialog(
-        Graph_lib::Point position,
-        int cell_size,
-        Color color,
-        PieceImages* images,
-        bool grow_down
-    );
+    static constexpr int choice_count = 4;
+
+    PromotionDialog(Graph_lib::Point position, int cell_size, Color color,
+        PieceImages& images, bool grow_down);
 
     std::optional<FigureType> selected_figure() const
     {
@@ -28,10 +24,7 @@ public:
     }
 
 protected:
-    void on_click(
-        Graph_lib::Point p,
-        Graph_lib::Mouse_button button
-    ) override;
+    void on_click(Graph_lib::Point p, Graph_lib::Mouse_button button) override;
 
 private:
     int cell_size_;

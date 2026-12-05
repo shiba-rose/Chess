@@ -11,4 +11,10 @@ inline const int font_divisor = 5;
 inline const int margin_divisor = 25;  
 inline const int margin_shift = 2;
 inline const int min_margin = 2;   
+
+// Коэффициенты смешивания цветов для выделения клеток
+inline const double last_move_mix = 0.5;
+inline const double selected_mix = 0.5;
+inline const double check_mix = 0.8;
+inline const double target_mix = 0.2;
 }

@@ -36,7 +36,7 @@ public:
     void set_last_move(Coord from, Coord to);
     void clear_marks();
 
-    PieceImages* piece_images() { return &images_; }
+    PieceImages& piece_images() { return images_; }
 
 private:
     Graph_lib::Point origin_{0, 0};
