@@ -25,10 +25,17 @@ inline const Graph_lib::Color game_background_color = Graph_lib::Color::rgb(231,
 
 namespace game_window
 {
-inline const Graph_lib::Color background_color = Graph_lib::Color::rgb(24, 30, 42); 
-inline const Graph_lib::Color game_background_color = Graph_lib::Color::rgb(231, 231, 226);   
+inline const Graph_lib::Color back_button_color = Graph_lib::Color::rgb(24, 30, 42); 
+inline const Graph_lib::Color game_background_color = Graph_lib::Color::rgb(231, 231, 226);  
 }
 
+namespace timer
+{
+inline const Graph_lib::Color timer_inactive_bg = Graph_lib::Color::rgb(220, 220, 214);
+inline const Graph_lib::Color timer_inactive_text = Graph_lib::Color::rgb(120, 120, 114);
+inline const Graph_lib::Color timer_active_bg = Graph_lib::Color::rgb(38, 36, 33);
+inline const Graph_lib::Color timer_active_text = Graph_lib::Color::rgb(250, 250, 247);
+}
 namespace main_menu
 {
 //Цвет фона main_menu

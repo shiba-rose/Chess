@@ -2,13 +2,16 @@
 
 #include <string>
 #include <optional>
+#include <chrono>
 
 #include "Game.h"
 #include "GUI.h"
 #include "ResizableWindow.h"
 
 #include "board/BoardView.h"
+#include "board/ClockView.h"
 #include "screens/HistoryView.h"
+#include "theme/SizeConstans.h"
 
 
 
@@ -53,4 +56,25 @@ private:
     Graph_lib::Arrow_button back_button_; 
   
     bool return_requested_ = false;
+
+    // Таймер
+    using Clock = std::chrono::steady_clock;
+
+    Clock::duration white_time_{theme::timer::initial_time};
+    Clock::duration black_time_{theme::timer::initial_time};
+
+    Clock::time_point last_tick_{Clock::now()};
+
+    Clock::duration& time_of(Color color);
+    void update_clock();
+    static void clock_callback(void* data);
+    
+    Graph_lib::Timer clock_timer_;
+
+    ClockView white_clock_view_;
+    ClockView black_clock_view_;
+    void update_clock_views();
+
+    std::optional<Color> time_loser_{};
+    bool is_game_over() const;
 };

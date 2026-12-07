@@ -1,4 +1,5 @@
-
+#pragma once
+#include <chrono>
 
 namespace theme
 {
@@ -36,4 +37,17 @@ inline int back_button_y = -5;
 inline int back_button_width = 40;
 inline int back_button_height = 40;
 }
+
+namespace timer
+{
+inline int clock_width = 110;
+inline int clock_height = 32;
+inline int clock_gap = 4; 
+
+using Clock = std::chrono::steady_clock;
+inline Clock::duration initial_time = std::chrono::minutes{10};
+inline double clock_tick_seconds = 0.01;
+}
+
+
 }
