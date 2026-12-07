@@ -19,4 +19,21 @@ inline int title_y_offset = -180;
 inline int subtitle_y_offset = -100;
 inline int first_button_y_offset = 25;
 }
+
+namespace game_window
+{
+inline int minimum_window_width = 800;
+inline int minimum_window_height = 600;
+
+inline int minimum_history_width = 200;
+inline int history_width_divisor = 4;
+
+inline int vertical_layout_reserve = 80;
+inline int history_margin = 10;
+
+inline int back_button_x = 10;
+inline int back_button_y = -5;
+inline int back_button_width = 40;
+inline int back_button_height = 40;
+}
 }

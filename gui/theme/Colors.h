@@ -23,12 +23,16 @@ inline const Graph_lib::Color text_color = Graph_lib::Color::rgb(235, 235, 235);
 inline const Graph_lib::Color subtitle_color = Graph_lib::Color::rgb(165, 175, 190);
 inline const Graph_lib::Color game_background_color = Graph_lib::Color::rgb(231, 231, 226);
 
+namespace game_window
+{
+inline const Graph_lib::Color background_color = Graph_lib::Color::rgb(24, 30, 42); 
+inline const Graph_lib::Color game_background_color = Graph_lib::Color::rgb(231, 231, 226);   
+}
 
 namespace main_menu
 {
+//Цвет фона main_menu
 inline const Graph_lib::Color background_color = Graph_lib::Color::rgb(24, 30, 42);
-
-inline const Graph_lib::Color line_color = Graph_lib::Color::rgb(190, 155, 95);
 
 // Цве для кнопок main_menu
 inline const Graph_lib::Color button_primary_color = Graph_lib::Color::rgb(190, 155, 95);
@@ -37,6 +41,11 @@ inline const Graph_lib::Color button_primary_text = Graph_lib::Color::rgb(24, 30
 inline const Graph_lib::Color button_secondary_color = Graph_lib::Color::rgb(48, 59, 78);
 inline const Graph_lib::Color button_secondary_pressed = Graph_lib::Color::rgb(65, 78, 98);
 inline const Graph_lib::Color button_secondary_text = Graph_lib::Color::rgb(235, 235, 235);
+
+// Цвет других частей main_menu
+inline const Graph_lib::Color line_color = Graph_lib::Color::rgb(190, 155, 95);
+inline const Graph_lib::Color text_color = Graph_lib::Color::rgb(235, 235, 235);
+inline const Graph_lib::Color subtitle_color = Graph_lib::Color::rgb(165, 175, 190);
 }
 }
 

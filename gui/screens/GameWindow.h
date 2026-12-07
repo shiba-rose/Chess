@@ -15,31 +15,42 @@
 class GameWindow : public Graph_lib::ResizableWindow
 {
 public:
-  GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title);
-  bool return_requested() const;
+    GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title);
+
+    bool return_requested() const;
 
 protected:
-  void on_resize (int w, int h) override;
-  void on_click (Graph_lib::Point p, Graph_lib::Mouse_button button) override;
-  void on_scroll (Graph_lib::Point p, int dy) override;
+    void on_resize (int w, int h) override;
+    void on_click (Graph_lib::Point p, Graph_lib::Mouse_button button) override;
+    void on_scroll (Graph_lib::Point p, int dy) override;
 
 private:
-  void update_layout (int w, int h);
-  void handle_cell_click(Coord c);
+    void update_layout (int w, int h);
 
-  void select_cell(Coord c);
-  void clear_selection();
+    void handle_cell_click(Coord c);
+    void handle_move_result(Coord from, Coord to, const MoveResult& result);
 
-  Game game_;
-  std::optional<Coord> selected_cell_;
-  BoardView board_view_{*this, game_.board(), CHESS_ASSETS_DIR};
-  std::vector<MoveRec> moves_;
-  HistoryView history_view_{moves_};
+    void select_cell(Coord c);
+    void clear_selection();
 
-  void handle_move_result(Coord from, Coord to, const MoveResult& result, bool promotion_retry = false);
+    bool is_own_figure(Coord c) const;
 
-  Graph_lib::Arrow_button back_button_; 
+    std::optional<FigureType> ask_promotion_figure(Coord c);
+
+    void handle_applied_move(Coord from,Coord to,const MoveResult& result);
+    void handle_rejected_move(Coord c);
+
+    static bool is_applied_outcome(Outcome outcome);
+    
+    static void back_callback( Graph_lib::Address, Graph_lib::Address);
+
+    Game game_;
+    std::optional<Coord> selected_cell_;
+    BoardView board_view_{*this, game_.board(), CHESS_ASSETS_DIR};
+    std::vector<MoveRec> moves_;
+    HistoryView history_view_{moves_};
+
+    Graph_lib::Arrow_button back_button_; 
   
-  bool return_requested_ = false;
-  static void back_callback( Graph_lib::Address, Graph_lib::Address);
+    bool return_requested_ = false;
 };

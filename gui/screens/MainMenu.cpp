@@ -62,11 +62,11 @@ void MainMenu::setup_style()
     line_.set_fill_color(line_color);
     line_.set_color(line_color);
 
-    title_.set_color(theme::text_color);
+    title_.set_color(text_color);
     title_.set_font(title_font);
     title_.set_font_size(title_font_size);
 
-    subtitle_.set_color(theme::subtitle_color);
+    subtitle_.set_color(subtitle_color);
     subtitle_.set_font(subtitle_font);
     subtitle_.set_font_size(subtitle_font_size);
 }
