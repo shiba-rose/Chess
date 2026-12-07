@@ -6,6 +6,7 @@
 #include "dialogs/PromotionDialog.h"
 #include "theme/Colors.h"
 #include "theme/SizeConstans.h"
+#include "theme/SizeRatios.h"
 
 
 
@@ -22,9 +23,14 @@ GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& tit
     set_background_color(game_background_color.as_int());
 
     attach(back_button_);
+
     attach(history_view_);
+
     attach(white_clock_view_);
     attach(black_clock_view_);
+
+    attach(white_captured_view_);
+    attach(black_captured_view_);
 
     update_layout(w, h);
 
@@ -72,7 +78,10 @@ void GameWindow::update_layout(int w, int h)
 
     int board_area_width = w - history_width;
 
-    const int cell_size = std::min(board_area_width,h - game_window::vertical_layout_reserve) 
+    const int board_available_width = board_area_width -
+        captured::column_count * (captured::column_width + captured::board_column_gap);
+
+    const int cell_size = std::min(board_available_width, h - game_window::vertical_layout_reserve)
         / BoardView::board_size;
 
     int board_pixels = cell_size * BoardView::board_size;
@@ -80,16 +89,26 @@ void GameWindow::update_layout(int w, int h)
     int x = (board_area_width - board_pixels) / 2;
     int y = (h - board_pixels) / 2;
 
+    const int captured_piece_size =
+        std::min(captured::column_width - 2 * captured::piece_horizontal_padding,
+        static_cast<int>(cell_size * captured::piece_size_percent));
+
     board_view_.set_layout(Graph_lib::Point{x, y}, cell_size);
 
-    white_clock_view_.set_rect({x + board_pixels - timer::clock_width, y + board_pixels + timer::clock_gap},
-        timer::clock_width, timer::clock_height);
+    white_captured_view_.set_layout({x + board_pixels + captured::board_column_gap, y},
+        captured::column_width, captured_piece_size, board_pixels, false);
 
-    black_clock_view_.set_rect({x + board_pixels - timer::clock_width, y - timer::clock_gap - timer::clock_height},
-         timer::clock_width, timer::clock_height);
+    black_captured_view_.set_layout({x - captured::column_width - captured::board_column_gap, y},
+        captured::column_width, captured_piece_size, board_pixels, true);
+
+    white_clock_view_.set_rect({x + board_pixels - timer::clock_width,
+        y + board_pixels + timer::clock_gap}, timer::clock_width, timer::clock_height);
+
+    black_clock_view_.set_rect({x + board_pixels - timer::clock_width,
+        y - timer::clock_gap - timer::clock_height}, timer::clock_width, timer::clock_height);
 
     history_view_.set_cell(Graph_lib::Point{board_area_width, y},
-        history_width - game_window::history_margin,board_pixels);
+        history_width - game_window::history_margin, board_pixels);
 
     redraw();
 }

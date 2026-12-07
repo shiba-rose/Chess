@@ -10,6 +10,7 @@
 
 #include "board/BoardView.h"
 #include "board/ClockView.h"
+#include "board/CapturedPiecesView.h"
 #include "screens/HistoryView.h"
 #include "theme/SizeConstans.h"
 
@@ -52,6 +53,12 @@ private:
     BoardView board_view_{*this, game_.board(), CHESS_ASSETS_DIR};
     std::vector<MoveRec> moves_;
     HistoryView history_view_{moves_};
+
+    CapturedPiecesView white_captured_view_
+        {game_.state().captured_figures, Color::White, CHESS_ASSETS_DIR};
+
+    CapturedPiecesView black_captured_view_
+        {game_.state().captured_figures, Color::Black, CHESS_ASSETS_DIR};
 
     Graph_lib::Arrow_button back_button_; 
   

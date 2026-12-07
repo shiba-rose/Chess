@@ -23,7 +23,7 @@ inline int first_button_y_offset = 25;
 
 namespace game_window
 {
-inline int minimum_window_width = 800;
+inline int minimum_window_width = 1000;
 inline int minimum_window_height = 600;
 
 inline int minimum_history_width = 200;
@@ -49,5 +49,18 @@ inline Clock::duration initial_time = std::chrono::minutes{10};
 inline double clock_tick_seconds = 0.01;
 }
 
+namespace captured
+{
+inline int column_width = 30;
+inline int piece_size = 24;
+inline int height = 400; 
+
+inline int board_column_gap = 4;
+inline int piece_horizontal_padding = 2;
+inline int piece_column_gap = 4; 
+
+inline int column_count = 2;
+
+}
 
 }
