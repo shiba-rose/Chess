@@ -23,7 +23,7 @@ inline int first_button_y_offset = 25;
 
 namespace game_window
 {
-inline int minimum_window_width = 1000;
+inline int minimum_window_width = 1100;
 inline int minimum_window_height = 600;
 
 inline int minimum_history_width = 200;
@@ -36,6 +36,8 @@ inline int back_button_x = 10;
 inline int back_button_y = -5;
 inline int back_button_width = 40;
 inline int back_button_height = 40;
+
+inline int history_left_extension = 40;
 }
 
 namespace timer
@@ -61,6 +63,32 @@ inline int piece_column_gap = 4;
 
 inline int column_count = 2;
 
+}
+
+
+namespace history
+{
+inline int font_width_divisor = 12;
+inline int font_height_divisor = 28;
+
+inline int minimum_font_size = 10;
+inline int maximum_font_size = 18;
+
+inline int row_height_multiplier = 2;
+
+inline int image_vertical_padding = 4;
+inline int maximum_image_size = 24;
+inline int image_text_gap = 5;
+
+inline int separator_height = 1;
+
+inline int white_column_percent = 15;
+inline int black_column_percent = 58;
+
+inline int scrollbar_offset = 6;
+inline int scrollbar_width = 3;
+
+inline int vertical_margin = 12;
 }
 
 }

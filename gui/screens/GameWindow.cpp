@@ -107,8 +107,11 @@ void GameWindow::update_layout(int w, int h)
     black_clock_view_.set_rect({x + board_pixels - timer::clock_width,
         y - timer::clock_gap - timer::clock_height}, timer::clock_width, timer::clock_height);
 
-    history_view_.set_cell(Graph_lib::Point{board_area_width, y},
-        history_width - game_window::history_margin, board_pixels);
+    history_view_.set_cell(
+        Graph_lib::Point{board_area_width - game_window::history_left_extension, 
+        y + history::vertical_margin}, 
+        history_width - game_window::history_margin+ game_window::history_left_extension,
+        board_pixels - 2 * history::vertical_margin);
 
     redraw();
 }
@@ -251,8 +254,12 @@ std::optional<FigureType> GameWindow::ask_promotion_figure(Coord c)
 
 void GameWindow::handle_applied_move(Coord from, Coord to, const MoveResult& result)
 {
-    moves_.push_back(game_.history().get_last_move());
+    const MoveRec& move = game_.history().get_last_move();
+
+    history_entries_.push_back({move.figure.color, move, false});
+
     history_view_.scroll_to_end();
+    history_view_.set_current_move(game_.state().current_move);
 
     clear_selection();
 
@@ -343,6 +350,7 @@ void GameWindow::update_clock()
     {
         time_loser_ = game_.state().current_move;
 
+        history_entries_.push_back({*time_loser_, std::nullopt, true});
         clear_selection();
         
         std::cout << "Stalemate\n";

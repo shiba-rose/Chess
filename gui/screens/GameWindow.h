@@ -51,8 +51,8 @@ private:
     Game game_;
     std::optional<Coord> selected_cell_;
     BoardView board_view_{*this, game_.board(), CHESS_ASSETS_DIR};
-    std::vector<MoveRec> moves_;
-    HistoryView history_view_{moves_};
+    std::vector<HistoryEntry> history_entries_;
+    HistoryView history_view_{history_entries_, CHESS_ASSETS_DIR};
 
     CapturedPiecesView white_captured_view_
         {game_.state().captured_figures, Color::White, CHESS_ASSETS_DIR};

@@ -54,6 +54,19 @@ inline const Graph_lib::Color line_color = Graph_lib::Color::rgb(190, 155, 95);
 inline const Graph_lib::Color text_color = Graph_lib::Color::rgb(235, 235, 235);
 inline const Graph_lib::Color subtitle_color = Graph_lib::Color::rgb(165, 175, 190);
 }
+
+
+namespace history
+{
+inline const Graph_lib::Color header_color = Graph_lib::Color::rgb(45, 48, 52);
+inline const Graph_lib::Color number_color = Graph_lib::Color::rgb(125, 125, 120);
+inline const Graph_lib::Color move_color = Graph_lib::Color::rgb(45, 48, 52);
+inline const Graph_lib::Color last_move_color = Graph_lib::Color::rgb(160, 115, 45);
+inline const Graph_lib::Color time_color = Graph_lib::Color::rgb(190, 65, 55);
+inline const Graph_lib::Color separator_color = Graph_lib::Color::rgb(190, 190, 182);
+inline const Graph_lib::Color scrollbar_color = Graph_lib::Color::rgb(160, 160, 150);
+}
+
 }
 
 
