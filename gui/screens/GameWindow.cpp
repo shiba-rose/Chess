@@ -80,8 +80,7 @@ void GameWindow::select_cell(Coord c)
 {
     selected_cell_ = c;
 
-    const std::vector<Coord> legal_moves =
-        game_.legal_moves_from(c);
+    const std::vector<Coord> legal_moves = game_.legal_moves_from(c);
 
     board_view_.select_cell(c, legal_moves);
 
@@ -98,8 +97,7 @@ bool GameWindow::is_own_figure(Coord c) const
 {
     const Figure figure = game_.board().at(c).figure;
 
-    return figure.type != FigureType::None &&
-           figure.color == game_.state().current_move;
+    return figure.type != FigureType::None && figure.color == game_.state().current_move;
 }
 
 void GameWindow::handle_cell_click(Coord c)
@@ -162,8 +160,7 @@ void GameWindow::handle_move_result(Coord from, Coord to, const MoveResult& resu
 
     if (result.outcome == Outcome::NeedPromotion)
     {
-        const std::optional<FigureType> selected_figure =
-            ask_promotion_figure(to);
+        const std::optional<FigureType> selected_figure = ask_promotion_figure(to);
 
         // Если диалог закрыли без выбора, оставляем выделение.
         if (!selected_figure)
