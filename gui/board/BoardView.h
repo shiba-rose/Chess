@@ -3,7 +3,6 @@
 #include <array>
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "Board.h"
 #include "Graph.h"
@@ -19,7 +18,7 @@
 class BoardView
 {
 public:
-    static constexpr int board_size = 8;
+    static constexpr int board_size = 8;  // клеток по стороне доски
 
     BoardView(Graph_lib::Window& win, const Board& board, const std::string& assets_dir);
 
@@ -32,13 +31,12 @@ public:
 
     CellView& cell(Coord c) { return cells_[Board::index_of(c)]; }
 
-    void select_cell(Coord selected, const std::vector<Coord>& targets);
     void clear_selection();
     void set_check(std::optional<Coord> coord);
     void set_last_move(Coord from, Coord to);
     void clear_marks();
 
-    PieceImages* piece_images() { return &images_; }
+    PieceImages& piece_images() { return images_; }
 
 private:
     Graph_lib::Point origin_{0, 0};
