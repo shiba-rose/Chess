@@ -6,6 +6,7 @@
 
 #include "Point.h"
 #include "fltk.h"
+#include "Graph.h"
 
 namespace Graph_lib {
 
@@ -49,6 +50,8 @@ public:
   void set_resizable(bool enabled);
 
   void set_background_color(int color);
+
+  static int centered_text_x(int window_width, const std::string& text, Font font, int font_size);
 protected:
   void draw ();
 

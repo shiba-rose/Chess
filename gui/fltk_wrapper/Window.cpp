@@ -91,4 +91,11 @@ void Window::set_background_color(int color)
     redraw();
 }
 
+int Window::centered_text_x(int window_width, const std::string& text, Font font, int font_size)
+{
+    const Text_metrics metrics = measure_text(text, font, font_size);
+
+    return (window_width - metrics.width) / 2;
+}
+
 }  // namespace Graph_lib

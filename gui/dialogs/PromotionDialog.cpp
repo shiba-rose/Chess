@@ -40,7 +40,7 @@ PromotionDialog::PromotionDialog(Graph_lib::Point position, int cell_size,
         cells_[i].set_cell(Graph_lib::Point{0, i * cell_size_}, cell_size_);
         cells_[i].set_figure(&figures_[i]);
         cells_[i].set_images(&images);
-        cells_[i].set_background(theme::promotion_background);
+        cells_[i].set_background(theme::cell::promotion_background);
 
         attach(cells_[i]);
     }

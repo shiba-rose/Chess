@@ -1,4 +1,7 @@
+
 #pragma once
+
+#include <string>
 
 #include "GUI.h"
 
@@ -11,7 +14,7 @@ public:
     void clear_play_request();
 
 private:
-    Graph_lib::Rectangle accent_;
+    Graph_lib::Rectangle line_;
 
     Graph_lib::Text title_;
     Graph_lib::Text subtitle_;
@@ -19,8 +22,10 @@ private:
     Graph_lib::Styled_button play_button_;
     Graph_lib::Styled_button exit_button_;
 
+    bool play_requested_ = false;
+
+    void setup_style();
+
     static void play_callback(Graph_lib::Address, Graph_lib::Address);
     static void exit_callback(Graph_lib::Address, Graph_lib::Address);
-
-    bool play_requested_ = false;
 };
