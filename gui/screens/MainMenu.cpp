@@ -7,18 +7,38 @@
 
 using namespace theme::main_menu;
 
-MainMenu::MainMenu(Graph_lib::Point xy, int w, int h, const std::string& title)
+MainMenu::MainMenu(Graph_lib::Point xy, int w, int h,
+    const std::string& title)
     : Graph_lib::Window{xy, w, h, title},
 
-    line_{Graph_lib::Point{(w - line_width) / 2, h / 2 - 145}, line_width, line_height},
+    line_{
+        Graph_lib::Point{(w - line_width) / 2, h / 2 - 145},
+        line_width,
+        line_height
+    },
 
-    title_{ Graph_lib::Point{centered_text_x(w, "CHESS", title_font, title_font_size), 
-        h / 2 + title_y_offset},"CHESS"},
+    title_{
+        Graph_lib::Point{
+            centered_text_x(w, "CHESS", title_font, title_font_size),
+            h / 2 + title_y_offset
+        },
+        "CHESS"
+    },
 
-    subtitle_{Graph_lib::Point{centered_text_x(w, "CLASSIC CHESS GAME", subtitle_font,
-        subtitle_font_size), h / 2 + subtitle_y_offset}, "CLASSIC CHESS GAME"},
+    subtitle_{
+        Graph_lib::Point{
+            centered_text_x(w, "CLASSIC CHESS GAME",
+                subtitle_font, subtitle_font_size),
+            h / 2 + subtitle_y_offset
+        },
+        "CLASSIC CHESS GAME"
+    },
 
-    play_button_{Graph_lib::Point{(w - button_width) / 2, h / 2 + first_button_y_offset},
+    play_button_{
+        Graph_lib::Point{
+            (w - button_width) / 2,
+            h / 2 + first_button_y_offset
+        },
         button_width,
         button_height,
         "Play",
@@ -30,8 +50,29 @@ MainMenu::MainMenu(Graph_lib::Point xy, int w, int h, const std::string& title)
         button_font_size
     },
 
-    exit_button_{Graph_lib::Point{(w - button_width) / 2,
-        h / 2 + first_button_y_offset + button_height + button_gap},
+    load_button_{
+        Graph_lib::Point{
+            (w - button_width) / 2,
+            h / 2 + first_button_y_offset
+                + button_height + button_gap
+        },
+        button_width,
+        button_height,
+        "Load game",
+        load_callback,
+        button_primary_color,
+        button_primary_text,
+        button_primary_pressed,
+        button_font,
+        button_font_size
+    },
+
+    exit_button_{
+        Graph_lib::Point{
+            (w - button_width) / 2,
+            h / 2 + first_button_y_offset
+                + 2 * (button_height + button_gap)
+        },
         button_width,
         button_height,
         "Exit",
@@ -53,9 +94,9 @@ MainMenu::MainMenu(Graph_lib::Point xy, int w, int h, const std::string& title)
     attach(subtitle_);
 
     attach(play_button_);
+    attach(load_button_);
     attach(exit_button_);
 }
-
 
 void MainMenu::setup_style()
 {
@@ -71,19 +112,36 @@ void MainMenu::setup_style()
     subtitle_.set_font_size(subtitle_font_size);
 }
 
-
-void MainMenu::play_callback(Graph_lib::Address, Graph_lib::Address pw)
+void MainMenu::play_callback(
+    Graph_lib::Address,
+    Graph_lib::Address pw)
 {
-    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& button =
+        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
     auto& menu = dynamic_cast<MainMenu&>(button.window());
 
     menu.play_requested_ = true;
 }
 
-void MainMenu::exit_callback(Graph_lib::Address, Graph_lib::Address pw)
+void MainMenu::load_callback(
+    Graph_lib::Address,
+    Graph_lib::Address pw)
 {
-    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& button =
+        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+
+    auto& menu = dynamic_cast<MainMenu&>(button.window());
+
+    menu.load_requested_ = true;
+}
+
+void MainMenu::exit_callback(
+    Graph_lib::Address,
+    Graph_lib::Address pw)
+{
+    auto& button =
+        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
     auto& menu = dynamic_cast<MainMenu&>(button.window());
 
@@ -98,4 +156,14 @@ bool MainMenu::play_requested() const
 void MainMenu::clear_play_request()
 {
     play_requested_ = false;
+}
+
+bool MainMenu::load_requested() const
+{
+    return load_requested_;
+}
+
+void MainMenu::clear_load_request()
+{
+    load_requested_ = false;
 }

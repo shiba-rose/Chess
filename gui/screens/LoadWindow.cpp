@@ -44,16 +44,10 @@ LoadWindow::LoadWindow(
 
     driver_{driver},
 
-    title_{
-        Graph_lib::Point{horizontal_margin, title_y},
-        "Сохранённые игры"
-    },
+    title_{Graph_lib::Point{horizontal_margin, title_y}, "Сохранённые игры"},
 
-    list_box_{
-        Graph_lib::Point{horizontal_margin, list_y},
-        w - 2 * horizontal_margin,
-        h - list_y - list_bottom_margin
-    },
+    list_box_{Graph_lib::Point{horizontal_margin, list_y}, w - 2 * horizontal_margin,
+        h - list_y - list_bottom_margin},
 
     load_button_{
         Graph_lib::Point{0, 0},
@@ -120,17 +114,13 @@ void LoadWindow::on_resize(int w, int h)
 
 void LoadWindow::update_layout(int w, int h)
 {
-    const int total_width =
-        3 * button_width + 2 * button_gap;
+    const int total_width = 3 * button_width + 2 * button_gap;
 
-    const int first_button_x =
-        (w - total_width) / 2;
+    const int first_button_x =  (w - total_width) / 2;
 
-    const int button_y =
-        h - button_height - button_bottom_margin;
+    const int button_y = h - button_height - button_bottom_margin;
 
-    const int list_height =
-        std::max(100, button_y - list_y - 15);
+    const int list_height = std::max(100, button_y - list_y - 15);
 
     list_box_.set_rect(
         horizontal_margin,
@@ -234,11 +224,9 @@ void LoadWindow::delete_callback(
     Graph_lib::Address pw
 )
 {
-    auto& button =
-        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
-    auto& window =
-        dynamic_cast<LoadWindow&>(button.window());
+    auto& window = dynamic_cast<LoadWindow&>(button.window());
 
     window.delete_selected();
 }
@@ -248,11 +236,9 @@ void LoadWindow::back_callback(
     Graph_lib::Address pw
 )
 {
-    auto& button =
-        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
 
-    auto& window =
-        dynamic_cast<LoadWindow&>(button.window());
+    auto& window = dynamic_cast<LoadWindow&>(button.window());
 
     window.back_requested_ = true;
     window.hide_window();

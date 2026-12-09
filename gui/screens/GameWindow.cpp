@@ -597,3 +597,122 @@ void GameWindow::show_message(const std::string& message)
 
     dialog.run();
 }
+
+void GameWindow::load_game(
+    Game game,
+    double white_seconds,
+    double black_seconds,
+    std::size_t slot_index
+)
+{
+    clock_timer_.stop();
+
+    // Восстанавливаем игру на месте.
+    game_ = std::move(game);
+
+    // Восстанавливаем историю.
+    history_entries_.clear();
+
+    const auto& moves = game_.history().moves();
+
+    for (const MoveRec& move : moves)
+    {
+        history_entries_.push_back({
+            move.figure.color,
+            move,
+            false
+        });
+    }
+
+    // Сбрасываем выделение и старые подсветки.
+    clear_selection();
+    board_view_.clear_marks();
+
+    // Восстанавливаем подсветку последнего хода.
+    if (!moves.empty())
+    {
+        const MoveRec& last_move = moves.back();
+
+        board_view_.set_last_move(
+            last_move.from,
+            last_move.to
+        );
+
+        // Проверяем, был ли шах или мат.
+        const bool is_check =
+            last_move.status_1 == MoveStatus::Check ||
+            last_move.status_2 == MoveStatus::Check ||
+            last_move.status_1 == MoveStatus::Checkmate ||
+            last_move.status_2 == MoveStatus::Checkmate;
+
+        if (is_check)
+        {
+            // Король стороны, которая должна ходить.
+            const Color checked_color = game_.state().current_move;
+
+            for (int row = 0; row < 8; ++row)
+            {
+                for (int col = 0; col < 8; ++col)
+                {
+                    const Coord coord{row, col};
+                    const Figure figure = game_.board().at(coord).figure;
+
+                    if (figure.type == FigureType::King &&
+                        figure.color == checked_color)
+                    {
+                        board_view_.set_check(coord);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // Восстанавливаем положение истории.
+    history_view_.set_current_move(game_.state().current_move);
+    history_view_.scroll_to_end();
+
+    // Восстанавливаем время.
+    white_time_ = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::duration<double>{white_seconds}
+    );
+
+    black_time_ = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::duration<double>{black_seconds}
+    );
+
+    time_loser_.reset();
+
+    if (white_time_ == Clock::duration::zero())
+    {
+        time_loser_ = Color::White;
+    }
+    else if (black_time_ == Clock::duration::zero())
+    {
+        time_loser_ = Color::Black;
+    }
+
+    if (time_loser_)
+    {
+        history_entries_.push_back({
+            *time_loser_,
+            std::nullopt,
+            true
+        });
+    }
+
+    current_slot_ = slot_index;
+
+    // Обновляем время последнего тика.
+    last_tick_ = Clock::now();
+
+    update_clock_views();
+
+    // Запускаем часы только если партия продолжается.
+    if (!is_game_over())
+    {
+        clock_timer_.start();
+    }
+
+    redraw();
+}

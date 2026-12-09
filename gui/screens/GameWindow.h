@@ -24,6 +24,8 @@ public:
 
     bool return_requested() const;
 
+    void load_game(Game game, double white_seconds, double black_seconds, std::size_t slot_index);
+
 protected:
     void on_resize (int w, int h) override;
     void on_click (Graph_lib::Point p, Graph_lib::Mouse_button button) override;
