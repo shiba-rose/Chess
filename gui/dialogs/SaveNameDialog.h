@@ -27,6 +27,7 @@ private:
     static constexpr int button_width = 120;
     static constexpr int button_height = 40;
 
+    Graph_lib::Text title_;
     Graph_lib::In_box name_box_;
 
     Graph_lib::Rectangle save_button_;

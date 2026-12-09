@@ -1,18 +1,23 @@
 
 #include "dialogs/SaveNameDialog.h"
+#include "Graph.h"
 
 SaveNameDialog::SaveNameDialog(Graph_lib::Point position)
     : Graph_lib::DialogWindow{
         position,
         dialog_width,
         dialog_height,
-        "Save game"
+        "Сохранить игру"
     },
+    title_{
+        Graph_lib::Point{180, 35},
+        "Сохранить игру"
+     },
     name_box_{
         Graph_lib::Point{55, 65},
         370,
         32,
-        "Name"
+        "Имя"
     },
     save_button_{
         Graph_lib::Point{save_x, button_y},
@@ -20,8 +25,8 @@ SaveNameDialog::SaveNameDialog(Graph_lib::Point position)
         button_height
     },
     save_text_{
-        Graph_lib::Point{save_x + 35, button_y + 26},
-        "Save"
+        Graph_lib::Point{save_x + 25, button_y + 26},
+        "Сохранить"
     },
     cancel_button_{
         Graph_lib::Point{cancel_x, button_y},
@@ -30,9 +35,14 @@ SaveNameDialog::SaveNameDialog(Graph_lib::Point position)
     },
     cancel_text_{
         Graph_lib::Point{cancel_x + 29, button_y + 26},
-        "Cancel"
+        "Отмена"
     }
-{
+{   
+    title_.set_font(Graph_lib::Font::helvetica_bold);
+    title_.set_font_size(20);
+    title_.set_color(Graph_lib::Color::black);
+
+
     save_button_.set_color(Graph_lib::Color::black);
     save_button_.set_fill_color(Graph_lib::Color::white);
 
@@ -45,6 +55,7 @@ SaveNameDialog::SaveNameDialog(Graph_lib::Point position)
     cancel_text_.set_font(Graph_lib::Font::helvetica_bold);
     cancel_text_.set_font_size(16);
 
+    attach(title_);
     attach(name_box_);
 
     attach(save_button_);

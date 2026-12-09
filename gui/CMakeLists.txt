@@ -34,6 +34,7 @@ add_executable(chess
     screens/MainMenu.cpp
     screens/GameWindow.cpp
     screens/HistoryView.cpp
+    screens/LoadWindow.cpp
  
     board/BoardView.cpp
     board/CellView.cpp

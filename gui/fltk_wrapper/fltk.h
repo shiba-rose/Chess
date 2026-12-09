@@ -15,5 +15,6 @@
 #include <FL/Fl_JPEG_Image.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/Fl_SVG_Image.H>
+#include <FL/Fl_Hold_Browser.H> 
 
 #endif  // #ifndef FLTK_GUARD

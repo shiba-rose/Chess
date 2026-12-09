@@ -123,4 +123,40 @@ int Menu::attach(Button* p)
   return attach(*p);
 }
 
+void List_box::attach(Window& win)
+{
+    auto* browser = new Fl_Hold_Browser{
+        loc.x,
+        loc.y,
+        width,
+        height,
+        label.c_str()
+    };
 
+    browser->format_char(0);
+
+    pw = browser;
+    own = &win;
+}
+
+void List_box::set_items(const std::vector<std::string>& items)
+{
+    auto& browser = reference_to<Fl_Hold_Browser>(pw);
+
+    browser.clear();
+
+    for (const std::string& item : items)
+    {
+        browser.add(item.c_str());
+    }
+
+    browser.label(items.empty() ? "Нет сохранений" : "");
+    browser.redraw();
+}
+
+int List_box::selected_index() const
+{
+    const auto& browser = reference_to<Fl_Hold_Browser>(pw);
+
+    return browser.value() - 1;
+}

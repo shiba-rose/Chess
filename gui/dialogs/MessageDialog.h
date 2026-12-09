@@ -23,7 +23,10 @@ private:
     static constexpr int button_width = 140;
     static constexpr int button_height = 40;
 
+    Graph_lib::Text title_;
     Graph_lib::Text message_;
     Graph_lib::Rectangle ok_button_;
     Graph_lib::Text ok_text_;
 };
+
+void show_message(Graph_lib::ResizableWindow& parent, const std::string& message);

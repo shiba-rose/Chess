@@ -11,6 +11,7 @@
 #include "document_driver.h"
 #include "doc-drv-err.h"
 #include "dialogs/SaveNameDialog.h"
+#include "dialogs/MessageDialog.h"
 
 using namespace theme;
 
@@ -18,28 +19,61 @@ using namespace theme;
 
 GameWindow::GameWindow(Graph_lib::Point xy, int w, int h,
     const std::string& title, DocumentDriver* document_driver)
-    : Graph_lib::ResizableWindow{xy, w, h, title, 
-        game_window::minimum_window_width, game_window::minimum_window_height},
+    : Graph_lib::ResizableWindow{
+        xy,
+        w,
+        h,
+        title,
+        game_window::minimum_window_width,
+        game_window::minimum_window_height
+    },
 
-    back_button_{Graph_lib::Point{game_window::back_button_x, game_window::back_button_y}, 
-        game_window::back_button_width, game_window::back_button_height, 
-        back_callback, game_window::back_button_color},
+    back_button_{
+        Graph_lib::Point{game_window::back_button_x, game_window::back_button_y},
+        game_window::back_button_width,
+        game_window::back_button_height,
+        back_callback,
+        game_window::back_button_color
+    },
 
-    clock_timer_{timer::clock_tick_seconds, clock_callback, this},
+    clock_timer_{
+        timer::clock_tick_seconds,
+        clock_callback,
+        this
+    },
 
-    new_game_button_{Graph_lib::Point{780, 650}, game_window::new_game_button_width,
-        game_window::new_game_button_height, "Новая игра", new_game_callback,
-        theme::main_menu::button_primary_color, theme::main_menu::button_primary_text,
-        theme::main_menu::button_primary_pressed, theme::main_menu::button_font,
-        theme::main_menu::button_font_size},
+    new_game_button_{
+        Graph_lib::Point{750, 650},
+        game_window::new_game_button_width,
+        game_window::new_game_button_height,
+        "Новая игра",
+        new_game_callback,
+        theme::main_menu::button_primary_color,
+        theme::main_menu::button_primary_text,
+        theme::main_menu::button_primary_pressed,
+        theme::main_menu::button_font,
+        theme::main_menu::button_font_size
+    },
 
-    save_button_{Graph_lib::Point{game_window::back_button_x + game_window::back_button_width + 750 ,
-        game_window::back_button_y + 10}, game_window::back_button_width + 50 , game_window::back_button_height - 8,
-        "Сохранить", save_callback, theme::main_menu::button_primary_color,
-        theme::main_menu::button_primary_text, theme::main_menu::button_primary_pressed,
-        theme::main_menu::button_font, theme::main_menu::button_font_size},
+    document_driver_{document_driver},
 
-    document_driver_{document_driver}
+    save_button_{
+        Graph_lib::Point{
+            game_window::back_button_x + game_window::back_button_width + 10,
+            game_window::back_button_y + 10
+        },
+        game_window::back_button_width + 50,
+        game_window::back_button_height - 10,
+        "Сохранить",
+        save_callback,
+        theme::main_menu::button_primary_color,
+        theme::main_menu::button_primary_text,
+        theme::main_menu::button_primary_pressed,
+        theme::main_menu::button_font,
+        theme::main_menu::button_font_size
+}
+
+    
 {
     set_background_color(game_background_color.as_int());
 
@@ -131,6 +165,10 @@ void GameWindow::update_layout(int w, int h)
 
     const int button_y = history_origin.y + history_panel_height + game_window::new_game_button_gap;
 
+    const int save_button_x =back_button_.loc.x + back_button_.width + 20;
+
+    const int save_button_y = back_button_.loc.y + 10;
+
     board_view_.set_layout(Graph_lib::Point{x, y}, cell_size);
 
     white_captured_view_.set_layout({x + board_pixels + captured::board_column_gap, y},
@@ -146,9 +184,11 @@ void GameWindow::update_layout(int w, int h)
         y - timer::clock_gap - timer::clock_height}, timer::clock_width, timer::clock_height);
 
     history_view_.set_cell(history_origin, history_panel_width, history_panel_height);
+    
+    new_game_button_.move(button_x - new_game_button_.loc.x,button_y - new_game_button_.loc.y);
 
+    save_button_.move(save_button_x - save_button_.loc.x, save_button_y - save_button_.loc.y);
 
-    history_view_.set_cell(history_origin, history_panel_width, history_panel_height);
     redraw();
 }
 
@@ -506,6 +546,8 @@ void GameWindow::save_game()
                 );
 
                 current_slot_ = document_driver_->count_slots() - 1;
+
+                show_message("Игра сохранена");
             }
         }
         else
@@ -522,11 +564,13 @@ void GameWindow::save_game()
                 white_seconds,
                 black_seconds
             );
+
+            show_message("Игра сохранена");
         }
     }
     catch (const DocError& e)
     {
-        std::cerr << e.what() << '\n';
+        show_message(e.what());
     }
 
     last_tick_ = Clock::now();
@@ -536,4 +580,20 @@ void GameWindow::save_game()
 
     update_clock_views();
     redraw();
+}
+
+
+void GameWindow::show_message(const std::string& message)
+{
+    const Graph_lib::Point window_position = screen_position();
+
+    MessageDialog dialog{
+        Graph_lib::Point{
+            window_position.x + 100,
+            window_position.y + 100
+        },
+        message
+    };
+
+    dialog.run();
 }

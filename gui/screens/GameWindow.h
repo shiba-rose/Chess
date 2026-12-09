@@ -87,13 +87,18 @@ private:
     bool is_game_over() const;
 
     Graph_lib::Styled_button new_game_button_;
-    void start_new_game();
-    static void new_game_callback(Graph_lib::Address, Graph_lib::Address);
 
     DocumentDriver* document_driver_ = nullptr;
     std::optional<std::size_t> current_slot_;
 
     Graph_lib::Styled_button save_button_;
+
+    void start_new_game();
+    static void new_game_callback(Graph_lib::Address, Graph_lib::Address);
+
     static void save_callback(Graph_lib::Address, Graph_lib::Address);
+    void show_message(const std::string& message);
     void save_game();
+
+    
 };

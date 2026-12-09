@@ -62,6 +62,20 @@ public:
   Widget& operator= (const Widget&) = delete;  // don't copy Widgets
   Widget(const Widget&) = delete;
 
+  void set_rect(int x, int y, int w, int h)
+  {
+      loc = Point{x, y};
+      width = w;
+      height = h;
+
+      if (pw)
+      {
+          pw->resize(x, y, w, h);
+          pw->redraw();
+      }
+  } 
+
+
 protected:
   Window* own;    // every Widget belongs to a Window
   Fl_Widget* pw;  // connection to the FLTK Widget
@@ -142,6 +156,7 @@ struct In_box : Widget
   std::string get_string ();
 
   void attach (Window& win);
+
 };
 
 //------------------------------------------------------------------------------
@@ -157,6 +172,20 @@ struct Out_box : Widget
 };
 
 //------------------------------------------------------------------------------
+struct List_box : Widget
+{
+    List_box(Point xy, int w, int h, const std::string& label = "")
+        : Widget{xy, w, h, label, nullptr}
+    {
+    }
+
+    void attach(Window& win) override;
+
+    void set_items(const std::vector<std::string>& items);
+
+    int selected_index() const;
+};
+
 
 struct Menu : Widget
 {
