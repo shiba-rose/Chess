@@ -5,7 +5,6 @@
 int main()
 try
 {
-    assert(0);
     MainMenu menu{
         Graph_lib::Point{100, 100},
         650,

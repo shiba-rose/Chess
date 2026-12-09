@@ -15,3 +15,8 @@ void History::add_rec_to_history(const MoveRec& move)
 {
     moves_.push_back(move);
 }
+
+const std::vector<MoveRec>& History::moves() const
+{
+    return moves_;
+}
