@@ -46,7 +46,9 @@ private:
 
     DocumentDriver& driver_;
 
+    Graph_lib::Rectangle accent_line_;
     Graph_lib::Text title_;
+    Graph_lib::Text subtitle_;
 
     Graph_lib::List_box list_box_;
 
