@@ -43,6 +43,8 @@ add_executable(chess
     board/CapturedPiecesView.cpp
  
     dialogs/PromotionDialog.cpp
+    dialogs/SaveNameDialog.cpp
+    dialogs/MessageDialog.cpp
 )
  
 
@@ -56,5 +58,6 @@ target_compile_definitions(chess PRIVATE
 target_link_libraries(chess PRIVATE
     chess_logic
     fltk_wrapper
+    docdriver
 )
  

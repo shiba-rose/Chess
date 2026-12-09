@@ -8,12 +8,16 @@
 #include "theme/SizeConstans.h"
 #include "theme/SizeRatios.h"
 #include "theme/Font.h"
-
-
+#include "document_driver.h"
+#include "doc-drv-err.h"
+#include "dialogs/SaveNameDialog.h"
 
 using namespace theme;
 
-GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title)
+
+
+GameWindow::GameWindow(Graph_lib::Point xy, int w, int h,
+    const std::string& title, DocumentDriver* document_driver)
     : Graph_lib::ResizableWindow{xy, w, h, title, 
         game_window::minimum_window_width, game_window::minimum_window_height},
 
@@ -23,11 +27,19 @@ GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& tit
 
     clock_timer_{timer::clock_tick_seconds, clock_callback, this},
 
-    new_game_button_{Graph_lib::Point{750, 650}, game_window::new_game_button_width,
+    new_game_button_{Graph_lib::Point{780, 650}, game_window::new_game_button_width,
         game_window::new_game_button_height, "Новая игра", new_game_callback,
         theme::main_menu::button_primary_color, theme::main_menu::button_primary_text,
         theme::main_menu::button_primary_pressed, theme::main_menu::button_font,
-        theme::main_menu::button_font_size}
+        theme::main_menu::button_font_size},
+
+    save_button_{Graph_lib::Point{game_window::back_button_x + game_window::back_button_width + 750 ,
+        game_window::back_button_y + 10}, game_window::back_button_width + 50 , game_window::back_button_height - 8,
+        "Сохранить", save_callback, theme::main_menu::button_primary_color,
+        theme::main_menu::button_primary_text, theme::main_menu::button_primary_pressed,
+        theme::main_menu::button_font, theme::main_menu::button_font_size},
+
+    document_driver_{document_driver}
 {
     set_background_color(game_background_color.as_int());
 
@@ -43,12 +55,14 @@ GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& tit
 
     attach(new_game_button_);
 
+    attach(save_button_);
+
     update_layout(w, h);
 
     last_tick_ = Clock::now();
     update_clock_views();
     clock_timer_.start();
-    
+
 }
 
 void GameWindow::on_resize(int w, int h)
@@ -414,6 +428,8 @@ void GameWindow::new_game_callback(Graph_lib::Address, Graph_lib::Address pw)
 
 void GameWindow::start_new_game()
 {
+    clock_timer_.stop();
+
     game_ = Game{};
 
     history_entries_.clear();
@@ -433,5 +449,91 @@ void GameWindow::start_new_game()
 
     update_clock_views();
 
+    current_slot_.reset();
+
+    clock_timer_.start();
+
     redraw();
-}   
+}
+
+void GameWindow::save_callback(Graph_lib::Address, Graph_lib::Address pw)
+{
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& window = dynamic_cast<GameWindow&>(button.window());
+
+    window.save_game();
+}
+
+
+void GameWindow::save_game()
+{
+    if (!document_driver_)
+        return;
+
+    clock_timer_.stop();
+
+    update_clock();
+    update_clock_views();
+
+    try
+    {
+        if (!current_slot_)
+        {
+            const Graph_lib::Point window_position = screen_position();
+
+            SaveNameDialog dialog{
+                Graph_lib::Point{
+                    window_position.x + 100,
+                    window_position.y + 100
+                }
+            };
+
+            const std::optional<std::string> name = dialog.run();
+
+            if (name)
+            {
+                const double white_seconds =
+                    std::chrono::duration<double>(white_time_).count();
+
+                const double black_seconds =
+                    std::chrono::duration<double>(black_time_).count();
+
+                document_driver_->new_save_game(
+                    game_,
+                    *name,
+                    white_seconds,
+                    black_seconds
+                );
+
+                current_slot_ = document_driver_->count_slots() - 1;
+            }
+        }
+        else
+        {
+            const double white_seconds =
+                std::chrono::duration<double>(white_time_).count();
+
+            const double black_seconds =
+                std::chrono::duration<double>(black_time_).count();
+
+            document_driver_->rec_game(
+                *current_slot_,
+                game_,
+                white_seconds,
+                black_seconds
+            );
+        }
+    }
+    catch (const DocError& e)
+    {
+        std::cerr << e.what() << '\n';
+    }
+
+    last_tick_ = Clock::now();
+
+    if (!is_game_over())
+        clock_timer_.start();
+
+    update_clock_views();
+    redraw();
+}

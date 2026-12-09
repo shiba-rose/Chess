@@ -9,6 +9,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_compile_options(-Wall -Wextra)
 
+include(FetchContent)
+
+FetchContent_Declare(
+    json
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+)
+
+FetchContent_MakeAvailable(json)
 
 set(FLTK_ROOT "C:/FLTK/bin" CACHE PATH "Путь к установленному FLTK")
 find_package(FLTK REQUIRED)
@@ -17,4 +25,5 @@ find_package(FLTK REQUIRED)
 set(CHESS_ASSETS_DIR "${CMAKE_SOURCE_DIR}/assets" CACHE PATH "Папка с картинками фигур")
  
 add_subdirectory(logic)
+add_subdirectory(doc-driver)
 add_subdirectory(gui)

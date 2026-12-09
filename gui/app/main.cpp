@@ -1,10 +1,24 @@
 #include "screens/MainMenu.h"
 #include "screens/GameWindow.h"
+#include "document_driver.h"
+#include "doc-drv-err.h"
+
 #include <cassert>
 #include <iostream>
 int main()
 try
 {
+    std::optional<DocumentDriver> document_driver;
+
+    try
+    {
+        document_driver.emplace("saves");
+    }
+    catch (const DocError& e)
+    {
+        std::cerr << e.what() << '\n';
+    }
+
     MainMenu menu{Graph_lib::Point{100, 100}, 650, 525,"Chess"};
 
     while (menu.is_shown())
@@ -18,7 +32,8 @@ try
             menu.hide_window();
 
             {
-                GameWindow game{Graph_lib::Point{100, 100}, 1000, 700, "Chess"};
+                GameWindow game{Graph_lib::Point{100, 100}, 1000, 700, "Chess",
+                    document_driver ? &*document_driver : nullptr};
 
                 while (game.is_shown() && !game.return_requested())
                 {

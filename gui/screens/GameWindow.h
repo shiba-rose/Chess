@@ -14,12 +14,13 @@
 #include "screens/HistoryView.h"
 #include "theme/SizeConstans.h"
 
-
+class DocumentDriver;
 
 class GameWindow : public Graph_lib::ResizableWindow
 {
 public:
-    GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title);
+    GameWindow(Graph_lib::Point xy, int w, int h,
+        const std::string& title, DocumentDriver* document_driver);
 
     bool return_requested() const;
 
@@ -88,4 +89,11 @@ private:
     Graph_lib::Styled_button new_game_button_;
     void start_new_game();
     static void new_game_callback(Graph_lib::Address, Graph_lib::Address);
+
+    DocumentDriver* document_driver_ = nullptr;
+    std::optional<std::size_t> current_slot_;
+
+    Graph_lib::Styled_button save_button_;
+    static void save_callback(Graph_lib::Address, Graph_lib::Address);
+    void save_game();
 };

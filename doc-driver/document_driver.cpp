@@ -2,6 +2,7 @@
 #include "doc-drv-err.h"
 #include "serialization.h"
 #include "../logic/errors.h"
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <cstddef>
