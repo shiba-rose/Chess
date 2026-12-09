@@ -1,4 +1,3 @@
-
 #include "screens/LoadWindow.h"
 
 #include "dialogs/MessageDialog.h"
@@ -14,15 +13,20 @@ namespace
     constexpr int minimum_width = 500;
     constexpr int minimum_height = 400;
 
-    constexpr int horizontal_margin = 30;
-    constexpr int title_y = 55;
+    constexpr int horizontal_margin = 38;
+    constexpr int title_x = 40;
+    constexpr int title_y = 72;
+    constexpr int accent_line_y = 91;
+    constexpr int accent_line_width = 190;
+    constexpr int accent_line_height = 4;
+    constexpr int subtitle_y = 122;
 
-    constexpr int list_y = 90;
-    constexpr int list_bottom_margin = 95;
+    constexpr int list_y = 150;
+    constexpr int list_bottom_gap = 22;
 
-    constexpr int button_width = 130;
-    constexpr int button_height = 45;
-    constexpr int button_gap = 20;
+    constexpr int button_width = 145;
+    constexpr int button_height = 48;
+    constexpr int button_gap = 18;
     constexpr int button_bottom_margin = 25;
 }
 
@@ -44,10 +48,27 @@ LoadWindow::LoadWindow(
 
     driver_{driver},
 
-    title_{Graph_lib::Point{horizontal_margin, title_y}, "Сохранённые игры"},
+    accent_line_{
+        Graph_lib::Point{title_x, accent_line_y},
+        accent_line_width,
+        accent_line_height
+    },
 
-    list_box_{Graph_lib::Point{horizontal_margin, list_y}, w - 2 * horizontal_margin,
-        h - list_y - list_bottom_margin},
+    title_{
+        Graph_lib::Point{title_x, title_y},
+        "Сохранённые игры"
+    },
+
+    subtitle_{
+        Graph_lib::Point{title_x, subtitle_y},
+        "Выберите партию, чтобы продолжить игру"
+    },
+
+    list_box_{
+        Graph_lib::Point{horizontal_margin, list_y},
+        w - 2 * horizontal_margin,
+        h - list_y - 95
+    },
 
     load_button_{
         Graph_lib::Point{0, 0},
@@ -88,16 +109,31 @@ LoadWindow::LoadWindow(
         theme::main_menu::button_font_size
     }
 {
-    set_background_color(
-        theme::main_menu::background_color.as_int()
-    );
+    set_background_color(theme::main_menu::background_color.as_int());
+
+    accent_line_.set_fill_color(theme::main_menu::line_color);
+    accent_line_.set_color(theme::main_menu::line_color);
 
     title_.set_color(theme::main_menu::text_color);
-    title_.set_font(Graph_lib::Font::helvetica_bold);
-    title_.set_font_size(24);
+    title_.set_font(theme::main_menu::title_font);
+    title_.set_font_size(30);
 
+    subtitle_.set_color(theme::main_menu::subtitle_color);
+    subtitle_.set_font(theme::main_menu::subtitle_font);
+    subtitle_.set_font_size(15);
+
+    attach(accent_line_);
     attach(title_);
+    attach(subtitle_);
     attach(list_box_);
+
+    list_box_.set_style(
+        theme::main_menu::button_secondary_color,
+        theme::main_menu::button_secondary_text,
+        theme::main_menu::button_primary_color,
+        theme::main_menu::button_font,
+        17
+    );
 
     attach(load_button_);
     attach(delete_button_);
@@ -115,12 +151,9 @@ void LoadWindow::on_resize(int w, int h)
 void LoadWindow::update_layout(int w, int h)
 {
     const int total_width = 3 * button_width + 2 * button_gap;
-
-    const int first_button_x =  (w - total_width) / 2;
-
+    const int first_button_x = (w - total_width) / 2;
     const int button_y = h - button_height - button_bottom_margin;
-
-    const int list_height = std::max(100, button_y - list_y - 15);
+    const int list_height = std::max(100, button_y - list_y - list_bottom_gap);
 
     list_box_.set_rect(
         horizontal_margin,
@@ -156,15 +189,12 @@ void LoadWindow::update_layout(int w, int h)
 void LoadWindow::refresh_list()
 {
     std::vector<std::string> names;
-
     const auto& slots = driver_.slots();
 
     names.reserve(slots.size());
 
     for (const Slot& slot : slots)
-    {
         names.push_back(slot.name());
-    }
 
     list_box_.set_items(names);
 }
@@ -180,7 +210,6 @@ void LoadWindow::load_selected()
     }
 
     load_index_ = static_cast<std::size_t>(index);
-
     hide_window();
 }
 
@@ -210,12 +239,8 @@ void LoadWindow::load_callback(
     Graph_lib::Address pw
 )
 {
-    auto& button =
-        Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
-
-    auto& window =
-        dynamic_cast<LoadWindow&>(button.window());
-
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+    auto& window = dynamic_cast<LoadWindow&>(button.window());
     window.load_selected();
 }
 
@@ -225,9 +250,7 @@ void LoadWindow::delete_callback(
 )
 {
     auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
-
     auto& window = dynamic_cast<LoadWindow&>(button.window());
-
     window.delete_selected();
 }
 
@@ -237,7 +260,6 @@ void LoadWindow::back_callback(
 )
 {
     auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
-
     auto& window = dynamic_cast<LoadWindow&>(button.window());
 
     window.back_requested_ = true;
