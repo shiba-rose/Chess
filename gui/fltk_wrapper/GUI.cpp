@@ -154,6 +154,28 @@ void List_box::set_items(const std::vector<std::string>& items)
     browser.redraw();
 }
 
+void List_box::set_style(
+    Color background,
+    Color foreground,
+    Color selection,
+    Font font,
+    int font_size
+)
+{
+    auto& browser = reference_to<Fl_Hold_Browser>(pw);
+
+    browser.box(FL_BORDER_BOX);
+    browser.color(background.as_int());
+    browser.selection_color(selection.as_int());
+    browser.textcolor(foreground.as_int());
+    browser.textfont(font.as_int());
+    browser.textsize(font_size);
+    browser.labelcolor(foreground.as_int());
+    browser.labelfont(font.as_int());
+    browser.labelsize(font_size);
+    browser.redraw();
+}
+
 int List_box::selected_index() const
 {
     const auto& browser = reference_to<Fl_Hold_Browser>(pw);
