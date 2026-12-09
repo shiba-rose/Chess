@@ -84,4 +84,8 @@ private:
 
     std::optional<Color> time_loser_{};
     bool is_game_over() const;
+
+    Graph_lib::Styled_button new_game_button_;
+    void start_new_game();
+    static void new_game_callback(Graph_lib::Address, Graph_lib::Address);
 };

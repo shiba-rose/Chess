@@ -13,7 +13,7 @@ HistoryView::Layout HistoryView::layout() const
 
     l.font_size = std::clamp(
         std::min(width_ / history::font_width_divisor,
-            height_ / history::font_height_divisor),
+        height_ / history::font_height_divisor),
         history::minimum_font_size,
         history::maximum_font_size);
 
@@ -37,8 +37,7 @@ int HistoryView::visible_rows() const
 {
     const Layout l = layout();
 
-    return std::max(0,
-        (height_ - l.header_height - l.padding) / l.row_height);
+    return std::max(0, (height_ - l.header_height - l.padding) / l.row_height);
 }
 
 
@@ -50,7 +49,7 @@ int HistoryView::max_offset() const
 
 bool HistoryView::contains(Graph_lib::Point p) const
 {
-    return p.x >= origin_.x && p.x < origin_.x + width_ &&
+    return p.x >= origin_.x && p.x < origin_.x + width_ && 
         p.y >= origin_.y && p.y < origin_.y + height_;
 }
 
@@ -184,9 +183,7 @@ void HistoryView::draw_lines() const
 
     const Layout l = layout();
 
-    // Фон истории совпадает с фоном игрового окна.
-    Graph_lib::fill_rect(
-        origin_, width_, height_, theme::game_background_color);
+    Graph_lib::fill_rect(origin_, width_, height_, theme::game_background_color);
 
     const Graph_lib::Font font = Graph_lib::Font::helvetica;
     const Graph_lib::Font bold = Graph_lib::Font::helvetica_bold;
@@ -202,22 +199,15 @@ void HistoryView::draw_lines() const
     {
         if (!text.empty())
         {
-            Graph_lib::draw_text(
-                {x, y_top + text_dy}, text, text_font, l.font_size, color);
+            Graph_lib::draw_text({x, y_top + text_dy}, text, text_font, l.font_size, color);
         }
     };
 
-    // Заголовок над историей.
-    const std::string header =
-        current_move_ == Color::White ? "Ход белых" : "Ход чёрных";
+    const std::string header = current_move_ == Color::White ? "Ход белых" : "Ход чёрных";
 
-    put(origin_.x + l.padding, origin_.y,
-        header, bold, theme::history::header_color);
+    put(origin_.x + l.padding, origin_.y, header, bold, theme::history::header_color);
 
-    // Разделитель под заголовком.
-    Graph_lib::fill_rect(
-        {origin_.x + l.padding,
-            origin_.y + l.header_height - 1},
+    Graph_lib::fill_rect({origin_.x + l.padding,origin_.y + l.header_height - 1},
         width_ - 2 * l.padding,
         history::separator_height,
         theme::history::separator_color);
@@ -238,17 +228,12 @@ void HistoryView::draw_lines() const
 
     for (int row = first_row; row < end_row; ++row)
     {
-        const int y_top =
-            origin_.y + l.header_height +
-            (row - first_row) * l.row_height;
+        const int y_top = origin_.y + l.header_height + (row - first_row) * l.row_height;
 
-        put(number_x, y_top, std::to_string(row + 1) + ".",
-            font, theme::history::number_color);
-
+        put(number_x, y_top, std::to_string(row + 1) + ".", font, theme::history::number_color);
         for (int side = 0; side < 2; ++side)
         {
-            const std::size_t index =
-                static_cast<std::size_t>(row) * 2 + side;
+            const std::size_t index = static_cast<std::size_t>(row) * 2 + side;
 
             if (index >= entries_.size())
             {
@@ -257,20 +242,17 @@ void HistoryView::draw_lines() const
 
             const HistoryEntry& entry = entries_[index];
 
-            const int column_x =
-                entry.color == Color::White ? white_x : black_x;
+            const int column_x = entry.color == Color::White ? white_x : black_x;
 
             const bool is_last = index == entries_.size() - 1;
 
             const Graph_lib::Font text_font = is_last ? bold : font;
-            const Graph_lib::Color text_color = is_last
-                ? theme::history::last_move_color
+            const Graph_lib::Color text_color = is_last ? theme::history::last_move_color
                 : theme::history::move_color;
 
             if (entry.time_expired)
             {
-                put(column_x, y_top, "time", bold,
-                    theme::history::time_color);
+                put(column_x, y_top, "time", bold, theme::history::time_color);
 
                 continue;
             }
@@ -288,8 +270,7 @@ void HistoryView::draw_lines() const
 
             if (image)
             {
-                const int image_y =
-                    y_top + (l.row_height - l.image_size) / 2;
+                const int image_y = y_top + (l.row_height - l.image_size) / 2;
 
                 image->set_position({column_x, image_y});
                 image->draw();
@@ -297,26 +278,20 @@ void HistoryView::draw_lines() const
                 text_x += l.image_size + history::image_text_gap;
             }
 
-            put(text_x, y_top, move_text(rec),
-                text_font, text_color);
+            put(text_x, y_top, move_text(rec), text_font, text_color);
         }
     }
 
-    // Полоса прокрутки справа.
     if (max_off > 0 && visible > 0)
     {
         const int track_y = origin_.y + l.header_height;
         const int track_h = visible * l.row_height;
 
-        const int thumb_h = std::max(
-            l.row_height, track_h * visible / total);
+        const int thumb_h = std::max(l.row_height, track_h * visible / total);
 
-        const int thumb_y =
-            track_y + (track_h - thumb_h) * first_row / max_off;
+        const int thumb_y = track_y + (track_h - thumb_h) * first_row / max_off;
 
-        Graph_lib::fill_rect(
-            {origin_.x + width_ - history::scrollbar_offset,
-                thumb_y},
+        Graph_lib::fill_rect({origin_.x + width_ - history::scrollbar_offset, thumb_y},
             history::scrollbar_width,
             thumb_h,
             theme::history::scrollbar_color);

@@ -7,6 +7,7 @@
 #include "theme/Colors.h"
 #include "theme/SizeConstans.h"
 #include "theme/SizeRatios.h"
+#include "theme/Font.h"
 
 
 
@@ -15,10 +16,18 @@ using namespace theme;
 GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title)
     : Graph_lib::ResizableWindow{xy, w, h, title, 
         game_window::minimum_window_width, game_window::minimum_window_height},
+
     back_button_{Graph_lib::Point{game_window::back_button_x, game_window::back_button_y}, 
         game_window::back_button_width, game_window::back_button_height, 
         back_callback, game_window::back_button_color},
-    clock_timer_{timer::clock_tick_seconds, clock_callback, this}
+
+    clock_timer_{timer::clock_tick_seconds, clock_callback, this},
+
+    new_game_button_{Graph_lib::Point{750, 650}, game_window::new_game_button_width,
+        game_window::new_game_button_height, "Новая игра", new_game_callback,
+        theme::main_menu::button_primary_color, theme::main_menu::button_primary_text,
+        theme::main_menu::button_primary_pressed, theme::main_menu::button_font,
+        theme::main_menu::button_font_size}
 {
     set_background_color(game_background_color.as_int());
 
@@ -31,6 +40,8 @@ GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& tit
 
     attach(white_captured_view_);
     attach(black_captured_view_);
+
+    attach(new_game_button_);
 
     update_layout(w, h);
 
@@ -93,6 +104,19 @@ void GameWindow::update_layout(int w, int h)
         std::min(captured::column_width - 2 * captured::piece_horizontal_padding,
         static_cast<int>(cell_size * captured::piece_size_percent));
 
+    const Graph_lib::Point history_origin{board_area_width - game_window::history_left_extension,
+        y + history::vertical_margin};
+
+    const int history_panel_width = history_width - game_window::history_margin +
+        game_window::history_left_extension;
+
+    const int history_panel_height = board_pixels - 2 * history::vertical_margin -
+        game_window::new_game_button_height - game_window::new_game_button_gap;
+
+    const int button_x = history_origin.x + (history_panel_width - game_window::new_game_button_width) / 2;
+
+    const int button_y = history_origin.y + history_panel_height + game_window::new_game_button_gap;
+
     board_view_.set_layout(Graph_lib::Point{x, y}, cell_size);
 
     white_captured_view_.set_layout({x + board_pixels + captured::board_column_gap, y},
@@ -107,12 +131,10 @@ void GameWindow::update_layout(int w, int h)
     black_clock_view_.set_rect({x + board_pixels - timer::clock_width,
         y - timer::clock_gap - timer::clock_height}, timer::clock_width, timer::clock_height);
 
-    history_view_.set_cell(
-        Graph_lib::Point{board_area_width - game_window::history_left_extension, 
-        y + history::vertical_margin}, 
-        history_width - game_window::history_margin+ game_window::history_left_extension,
-        board_pixels - 2 * history::vertical_margin);
+    history_view_.set_cell(history_origin, history_panel_width, history_panel_height);
 
+
+    history_view_.set_cell(history_origin, history_panel_width, history_panel_height);
     redraw();
 }
 
@@ -379,3 +401,37 @@ bool GameWindow::is_game_over() const
 {
     return game_.state().status != GameStatus::InProgress || time_loser_.has_value();
 }
+
+void GameWindow::new_game_callback(Graph_lib::Address, Graph_lib::Address pw)
+{
+    auto& button = Graph_lib::reference_to<Graph_lib::Styled_button>(pw);
+
+    auto& window = dynamic_cast<GameWindow&>(button.window());
+
+    window.start_new_game();
+}
+
+
+void GameWindow::start_new_game()
+{
+    game_ = Game{};
+
+    history_entries_.clear();
+
+    history_view_.scroll_to_end();
+    history_view_.set_current_move(Color::White);
+
+    clear_selection();
+    board_view_.clear_marks();
+
+    white_time_ = timer::initial_time;
+    black_time_ = timer::initial_time;
+
+    time_loser_.reset();
+
+    last_tick_ = Clock::now();
+
+    update_clock_views();
+
+    redraw();
+}   

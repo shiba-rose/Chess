@@ -38,6 +38,10 @@ inline int back_button_width = 40;
 inline int back_button_height = 40;
 
 inline int history_left_extension = 40;
+
+inline int new_game_button_width = 180;
+inline int new_game_button_height = 40;
+inline int new_game_button_gap = 10;
 }
 
 namespace timer
