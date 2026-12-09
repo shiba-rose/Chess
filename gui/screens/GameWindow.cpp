@@ -1,25 +1,43 @@
+#include <iostream>
+#include <algorithm>
+#include <stdexcept>
+
 #include "screens/GameWindow.h"
 #include "dialogs/PromotionDialog.h"
 #include "theme/Colors.h"
+#include "theme/SizeConstans.h"
+#include "theme/SizeRatios.h"
 
-#include <iostream>
-#include <algorithm>
 
 
-GameWindow::GameWindow(
-    Graph_lib::Point xy,
-    int w,
-    int h,
-    const std::string& title
-)
-    : Graph_lib::ResizableWindow{xy, w, h, title, 800, 600},
-    back_button_{Graph_lib::Point{10, -5}, 40, 40, back_callback, theme::background_color}
+using namespace theme;
+
+GameWindow::GameWindow(Graph_lib::Point xy, int w, int h, const std::string& title)
+    : Graph_lib::ResizableWindow{xy, w, h, title, 
+        game_window::minimum_window_width, game_window::minimum_window_height},
+    back_button_{Graph_lib::Point{game_window::back_button_x, game_window::back_button_y}, 
+        game_window::back_button_width, game_window::back_button_height, 
+        back_callback, game_window::back_button_color},
+    clock_timer_{timer::clock_tick_seconds, clock_callback, this}
 {
-    set_background_color(theme::game_background_color.as_int());
+    set_background_color(game_background_color.as_int());
+
     attach(back_button_);
+
     attach(history_view_);
 
+    attach(white_clock_view_);
+    attach(black_clock_view_);
+
+    attach(white_captured_view_);
+    attach(black_captured_view_);
+
     update_layout(w, h);
+
+    last_tick_ = Clock::now();
+    update_clock_views();
+    clock_timer_.start();
+    
 }
 
 void GameWindow::on_resize(int w, int h)
@@ -34,13 +52,15 @@ void GameWindow::on_click(Graph_lib::Point p, Graph_lib::Mouse_button button)
         return;
         
 
-     std::optional<Coord> cell = board_view_.cell_at(p);
+    std::optional<Coord> cell = board_view_.cell_at(p);
+
     if (cell)
     {
         handle_cell_click(*cell);
         redraw();
     }
 }
+
 
 void GameWindow::on_scroll(Graph_lib::Point p, int dy)
 {
@@ -53,30 +73,45 @@ void GameWindow::on_scroll(Graph_lib::Point p, int dy)
 
 void GameWindow::update_layout(int w, int h)
 {
-    int history_width = std::max(200, w / 4);
+    const int history_width = std::max(game_window::minimum_history_width,
+         w / game_window::history_width_divisor);
 
     int board_area_width = w - history_width;
 
-    int cell_size = std::min(board_area_width, h - 80) / BoardView::board_size;
+    const int board_available_width = board_area_width -
+        captured::column_count * (captured::column_width + captured::board_column_gap);
+
+    const int cell_size = std::min(board_available_width, h - game_window::vertical_layout_reserve)
+        / BoardView::board_size;
 
     int board_pixels = cell_size * BoardView::board_size;
-
 
     int x = (board_area_width - board_pixels) / 2;
     int y = (h - board_pixels) / 2;
 
-    board_view_.set_layout(
-        Graph_lib::Point{x, y},
-        cell_size
-    );
+    const int captured_piece_size =
+        std::min(captured::column_width - 2 * captured::piece_horizontal_padding,
+        static_cast<int>(cell_size * captured::piece_size_percent));
 
-    const int history_margin = 10;
+    board_view_.set_layout(Graph_lib::Point{x, y}, cell_size);
+
+    white_captured_view_.set_layout({x + board_pixels + captured::board_column_gap, y},
+        captured::column_width, captured_piece_size, board_pixels, false);
+
+    black_captured_view_.set_layout({x - captured::column_width - captured::board_column_gap, y},
+        captured::column_width, captured_piece_size, board_pixels, true);
+
+    white_clock_view_.set_rect({x + board_pixels - timer::clock_width,
+        y + board_pixels + timer::clock_gap}, timer::clock_width, timer::clock_height);
+
+    black_clock_view_.set_rect({x + board_pixels - timer::clock_width,
+        y - timer::clock_gap - timer::clock_height}, timer::clock_width, timer::clock_height);
 
     history_view_.set_cell(
-        Graph_lib::Point{board_area_width, y},
-        history_width - history_margin,
-        board_pixels
-    );
+        Graph_lib::Point{board_area_width - game_window::history_left_extension, 
+        y + history::vertical_margin}, 
+        history_width - game_window::history_margin+ game_window::history_left_extension,
+        board_pixels - 2 * history::vertical_margin);
 
     redraw();
 }
@@ -85,11 +120,10 @@ void GameWindow::update_layout(int w, int h)
 void GameWindow::select_cell(Coord c)
 {
     selected_cell_ = c;
-    board_view_.clear_selection();
-    board_view_.cell(c).flags.selected = true;
 
-    for (Coord move : game_.legal_moves_from(c))
-        board_view_.cell(move).flags.target = true;
+    const std::vector<Coord> legal_moves = game_.legal_moves_from(c);
+
+    board_view_.select_cell(c, legal_moves);
 
 }
 
@@ -100,20 +134,23 @@ void GameWindow::clear_selection()
     board_view_.clear_selection();
 }
 
+bool GameWindow::is_own_figure(Coord c) const
+{
+    const Figure figure = game_.board().at(c).figure;
+
+    return figure.type != FigureType::None && figure.color == game_.state().current_move;
+}
 
 void GameWindow::handle_cell_click(Coord c)
 {
-    if (game_.state().status != GameStatus::InProgress)
+    if (is_game_over())
+    {
         return;
-
-    Figure figure = game_.board().at(c).figure;
-
-    bool own_figure = figure.type != FigureType::None &&
-                      figure.color == game_.state().current_move;
+    }
 
     if (!selected_cell_)
     {
-        if (own_figure)
+        if (is_own_figure(c))
         {
             select_cell(c);
         }
@@ -127,127 +164,140 @@ void GameWindow::handle_cell_click(Coord c)
         return;
     }
 
-    Coord from = *selected_cell_;
+    const Coord from = *selected_cell_;
 
-    MoveResult result = game_.try_move(from, c);
+    const MoveResult result = game_.try_move(from, c);
 
     handle_move_result(from, c, result);
 }
 
-void GameWindow::handle_move_result(
-    Coord from,
-    Coord to,
-    const MoveResult& result,
-    bool promotion_retry)
+bool GameWindow::is_applied_outcome(Outcome outcome)
 {
-    switch (result.outcome) {
-
+    switch (outcome)
+    {
     case Outcome::Done:
     case Outcome::Check:
     case Outcome::Checkmate:
     case Outcome::Stalemate:
     case Outcome::Draw:
-    {
-        moves_.push_back(game_.history().get_last_move());
-        history_view_.scroll_to_end();
-
-        clear_selection();
-
-
-        board_view_.set_last_move(from, to);
-
-        if (result.outcome == Outcome::Check) {
-            board_view_.set_check(result.check_cell);
-        }
-        else {
-            board_view_.set_check(std::nullopt);
-        }
-
-         if (result.outcome == Outcome::Checkmate)
-            std::cout << "Checkmate\n";
-
-        if (result.outcome == Outcome::Stalemate)
-            std::cout << "Stalemate\n";
-
-        if (result.outcome == Outcome::Draw)
-            std::cout << "Draw\n";
-
-        break;
-    }
+        return true;
 
     case Outcome::NeedPromotion:
-    {
-        const int cell_size = board_view_.cell_size();
-
-        const Graph_lib::Point cell_position = board_view_.cell_origin(to);
-
-        const Graph_lib::Point window_position = screen_position();
-
-        Graph_lib::Point dialog_position{
-            window_position.x + cell_position.x,
-            window_position.y + cell_position.y
-        };
-
-        const Color color = game_.state().current_move;
-
-        // Белые выбирают фигуру сверху вниз.
-        // Чёрные — снизу вверх.
-        const bool grow_down = color == Color::White;
-
-        if (!grow_down) {
-            dialog_position.y -= cell_size * 3;
-        }
-
-        PromotionDialog dialog{
-            dialog_position,
-            cell_size,
-            color,
-            board_view_.piece_images(),
-            grow_down
-        };
-
-        // Ждём выбора фигуры или закрытия диалога.
-        dialog.run_modal();
-
-        const std::optional<FigureType> selected =
-            dialog.selected_figure();
-
-
-        if (!selected) {
-            break;
-        }
-
-        MoveResult promotion_result =
-            game_.try_move(from, to, *selected);
-
-
-        handle_move_result(from, to, promotion_result, true);
-
-        break;
-    }
-
     case Outcome::Impossible:
-    {
-        if (promotion_retry) {
-            clear_selection();
-            break;
-        }
-
-        Figure figure = game_.board().at(to).figure;
-
-        const bool own_figure =
-            figure.type != FigureType::None &&
-            figure.color == game_.state().current_move;
-
-        if (own_figure) {
-            select_cell(to);
-        }
-        else {
-            clear_selection();
-        }
-
-        break;
+        return false;
     }
+
+    throw std::logic_error{"Unknown move outcome"};
+}
+
+
+void GameWindow::handle_move_result(Coord from, Coord to, const MoveResult& result)
+{
+    if (is_applied_outcome(result.outcome))
+    {
+        handle_applied_move(from, to, result);
+        return;
+    }
+
+    if (result.outcome == Outcome::NeedPromotion)
+    {
+        const std::optional<FigureType> selected_figure = ask_promotion_figure(to);
+
+        // Если диалог закрыли без выбора, оставляем выделение.
+        if (!selected_figure || is_game_over())
+        {
+            return;
+        }
+
+        const MoveResult promotion_result = game_.try_move(from, to, *selected_figure);
+
+        if (is_applied_outcome(promotion_result.outcome))
+        {
+            handle_applied_move(from, to, promotion_result);
+        }
+
+        else
+        {
+            clear_selection();
+        }
+
+        return;
+    }
+
+    if (result.outcome == Outcome::Impossible)
+    {
+        handle_rejected_move(to);
+    }
+}
+
+
+std::optional<FigureType> GameWindow::ask_promotion_figure(Coord c)
+{
+    const int cell_size = board_view_.cell_size();
+
+    const Graph_lib::Point cell_position = board_view_.cell_origin(c);
+    const Graph_lib::Point window_position = screen_position();
+
+    const Graph_lib::Point screen_cell_position{ window_position.x + cell_position.x,
+        window_position.y + cell_position.y};
+
+    const Color color = game_.state().current_move;
+
+    PromotionDialog dialog{screen_cell_position, cell_size, color, &board_view_.piece_images()};
+
+    dialog.run_modal();
+
+    return dialog.selected_figure();
+}
+
+
+
+void GameWindow::handle_applied_move(Coord from, Coord to, const MoveResult& result)
+{
+    const MoveRec& move = game_.history().get_last_move();
+
+    history_entries_.push_back({move.figure.color, move, false});
+
+    history_view_.scroll_to_end();
+    history_view_.set_current_move(game_.state().current_move);
+
+    clear_selection();
+
+    board_view_.set_last_move(from, to);
+
+    if (result.outcome == Outcome::Check)
+    {
+        board_view_.set_check(result.check_cell);
+    }
+    else
+    {
+        board_view_.set_check(std::nullopt);
+    }
+
+    // TODO: перенести отображение результата партии
+    if (result.outcome == Outcome::Checkmate)
+    {
+        std::cout << "Checkmate\n";
+    }
+    else if (result.outcome == Outcome::Stalemate)
+    {
+        std::cout << "Stalemate\n";
+    }
+    else if (result.outcome == Outcome::Draw)
+    {
+        std::cout << "Draw\n";
+    }
+}
+
+void GameWindow::handle_rejected_move(Coord c)
+{
+    if (is_own_figure(c))
+    {
+        select_cell(c);
+    }
+    else
+    {
+        clear_selection();
     }
 }
 
@@ -263,4 +313,69 @@ void GameWindow::back_callback(Graph_lib::Address, Graph_lib::Address pw)
 bool GameWindow::return_requested() const
 {
     return return_requested_;
+}
+
+using Clock = std::chrono::steady_clock;
+Clock::duration& GameWindow::time_of(Color color)
+{
+    if (color == Color::White)
+    {
+        return white_time_;
+    }
+
+    return black_time_;
+}
+
+void GameWindow::update_clock()
+{
+    auto now = Clock::now();
+    Clock::duration elapsed = now - last_tick_;
+    last_tick_ = now;
+
+    if (is_game_over())
+    {
+        return;
+    }
+
+    Clock::duration& remaining = time_of(game_.state().current_move);
+
+    remaining -= elapsed;
+
+    if (remaining < Clock::duration::zero())
+    {
+        remaining = Clock::duration::zero();
+    }
+
+    if (remaining == Clock::duration::zero())
+    {
+        time_loser_ = game_.state().current_move;
+
+        history_entries_.push_back({*time_loser_, std::nullopt, true});
+        clear_selection();
+        
+        std::cout << "Stalemate\n";
+    }
+}
+
+void GameWindow::clock_callback(void* data)
+{
+    GameWindow* window = static_cast<GameWindow*>(data);
+
+    window->update_clock();
+    window->update_clock_views();
+    window->redraw();
+}
+
+void GameWindow::update_clock_views()
+{
+    white_clock_view_.set_seconds(static_cast<int>(std::chrono::ceil<std::chrono::seconds>(white_time_).count()));
+    black_clock_view_.set_seconds(static_cast<int>(std::chrono::ceil<std::chrono::seconds>(black_time_).count()));
+
+    white_clock_view_.set_active(!is_game_over() &&  game_.state().current_move == Color::White);
+    black_clock_view_.set_active(!is_game_over() &&game_.state().current_move == Color::Black);
+}
+
+bool GameWindow::is_game_over() const
+{
+    return game_.state().status != GameStatus::InProgress || time_loser_.has_value();
 }

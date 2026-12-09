@@ -13,10 +13,7 @@
 class PromotionDialog : public Graph_lib::DialogWindow
 {
 public:
-    static constexpr int choice_count = 4;
-
-    PromotionDialog(Graph_lib::Point position, int cell_size, Color color,
-        PieceImages& images, bool grow_down);
+    PromotionDialog(Graph_lib::Point position, int cell_size, Color color,PieceImages* images);
 
     std::optional<FigureType> selected_figure() const
     {
@@ -27,6 +24,8 @@ protected:
     void on_click(Graph_lib::Point p, Graph_lib::Mouse_button button) override;
 
 private:
+    static constexpr int choice_count = 4;
+
     int cell_size_;
     bool grow_down_;
 
@@ -34,4 +33,7 @@ private:
     std::array<CellView, 4> cells_;
 
     std::optional<FigureType> selected_figure_;
+
+    static Graph_lib::Point dialog_position(Graph_lib::Point cell_position,
+         int cell_size, Color color);
 };

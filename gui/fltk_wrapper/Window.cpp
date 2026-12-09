@@ -91,4 +91,44 @@ void Window::set_background_color(int color)
     redraw();
 }
 
+int Window::centered_text_x(int window_width, const std::string& text, Font font, int font_size)
+{
+    const Text_metrics metrics = measure_text(text, font, font_size);
+
+    return (window_width - metrics.width) / 2;
+}
+
+
+Timer::Timer(double interval, Timer_callback callback, void* data)
+    : interval_{interval},
+      callback_{callback},
+      data_{data}
+{
+}
+
+Timer::~Timer()
+{
+    stop();
+}
+
+void Timer::start()
+{
+    stop();
+
+    Fl::add_timeout(interval_, tick, this);
+}
+
+void Timer::stop()
+{
+    Fl::remove_timeout(tick, this);
+}
+
+void Timer::tick(void* data)
+{
+    Timer* timer = static_cast<Timer*>(data);
+
+    Fl::repeat_timeout(timer->interval_, tick, timer);
+
+    timer->callback_(timer->data_);
+}
 }  // namespace Graph_lib

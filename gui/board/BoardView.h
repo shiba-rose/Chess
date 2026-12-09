@@ -3,6 +3,7 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "Board.h"
 #include "Graph.h"
@@ -37,6 +38,8 @@ public:
     void clear_marks();
 
     PieceImages& piece_images() { return images_; }
+
+    void select_cell(Coord c, const std::vector<Coord>& legal_moves);
 
 private:
     Graph_lib::Point origin_{0, 0};

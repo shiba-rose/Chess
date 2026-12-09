@@ -6,6 +6,7 @@
 
 #include "Point.h"
 #include "fltk.h"
+#include "Graph.h"
 
 namespace Graph_lib {
 
@@ -49,6 +50,8 @@ public:
   void set_resizable(bool enabled);
 
   void set_background_color(int color);
+
+  static int centered_text_x(int window_width, const std::string& text, Font font, int font_size);
 protected:
   void draw ();
 
@@ -66,6 +69,30 @@ void wait_for_event();
 inline int x_max () { return Fl::w(); }  // width of screen in pixels
 
 inline int y_max () { return Fl::h(); }  // height of screen in pixels
+
+
+using Timer_callback = void (*)(void*);
+
+class Timer
+{
+public:
+    Timer(double interval, Timer_callback callback, void* data);
+
+    ~Timer();
+
+    Timer(const Timer&) = delete;
+    Timer& operator=(const Timer&) = delete;
+  
+    void start();
+    void stop();
+
+private:
+    static void tick(void* data);
+
+    double interval_;
+    Timer_callback callback_;
+    void* data_;
+};
 
 }  // namespace Graph_lib
 

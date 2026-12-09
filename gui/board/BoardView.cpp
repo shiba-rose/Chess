@@ -85,3 +85,18 @@ void BoardView::clear_marks()
         c.flags.last_move = false;
     }
 }
+
+void BoardView::select_cell(
+    Coord c,
+    const std::vector<Coord>& legal_moves
+)
+{
+    clear_selection();
+
+    cell(c).flags.selected = true;
+
+    for (Coord move : legal_moves)
+    {
+        cell(move).flags.target = true;
+    }
+}

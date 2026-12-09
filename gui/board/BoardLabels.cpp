@@ -8,14 +8,16 @@
 #include "theme/SizeRatios.h"
 #include "theme/Font.h"
 
+using namespace theme::cell;
 
 void Board_labels::draw_label(const std::string& text, Graph_lib::Point cell_origin,
     Corner corner, Graph_lib::Color color) const
 {
-    const int font_size = cell_size_ / theme::font_divisor;
-    const int margin = std::max(theme::min_margin, cell_size_ / theme::margin_divisor - theme::margin_shift);
+    const int font_size = cell_size_ / font_divisor;
+    const int margin = std::max(min_margin, cell_size_ / margin_divisor - margin_shift);
 
-    const Graph_lib::Text_metrics metrics = Graph_lib::measure_text(text, theme::label_font, font_size);
+    const Graph_lib::Text_metrics metrics = 
+        Graph_lib::measure_text(text, theme::board::label_font, font_size);
 
     Graph_lib::Point p{0, 0};
 
@@ -31,7 +33,7 @@ void Board_labels::draw_label(const std::string& text, Graph_lib::Point cell_ori
         p.y = cell_origin.y + margin + metrics.height - metrics.descent;
     }
 
-    Graph_lib::draw_text(p, text, theme::label_font, font_size, color);
+    Graph_lib::draw_text(p, text, theme::board::label_font, font_size, color);
 }
 
 void Board_labels::draw_lines() const
@@ -40,7 +42,7 @@ void Board_labels::draw_lines() const
 
     auto label_color = [](Coord c)
     {
-        return is_light_square(c) ? theme::dark_color : theme::light_color;
+        return is_light_square(c) ? dark_color : light_color;
     };
 
     // Буквы: нижняя строка, правый нижний угол клетки.
