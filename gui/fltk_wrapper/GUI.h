@@ -11,28 +11,19 @@
 
 namespace Graph_lib {
 
-//------------------------------------------------------------------------------
-
-using Address = void*;                        // Address is a synonym for void*
-using Callback = void (*)(Address, Address);  // FLTK's required function type for all callbacks
-
-//------------------------------------------------------------------------------
+using Address = void*;
+using Callback = void (*)(Address, Address);
 
 template <class W> W& reference_to (Address pw)
-// treat an address as a reference to a W
 {
   return *static_cast<W*>(pw);
 }
 
-//------------------------------------------------------------------------------
-
 class Widget
 {
-  // Widget is a handle to an Fl_widget - it is *not* an Fl_widget
-  // We try to keep our interface classes at arm's length from FLTK
-
 public:
-  Widget(Point xy, int w, int h, const std::string& s, Callback cb) : loc{xy}, width{w}, height{h}, label{s}, do_it{cb}
+  Widget(Point xy, int w, int h, const std::string& s, Callback cb)
+      : loc{xy}, width{w}, height{h}, label{s}, do_it{cb}
   {
   }
 
@@ -44,9 +35,7 @@ public:
   }
 
   virtual void hide () { pw->hide(); }
-
   virtual void show () { pw->show(); }
-
   virtual void attach (Window&) = 0;
 
   Window& window () { return *own; }
@@ -59,7 +48,7 @@ public:
 
   virtual ~Widget() {}
 
-  Widget& operator= (const Widget&) = delete;  // don't copy Widgets
+  Widget& operator= (const Widget&) = delete;
   Widget(const Widget&) = delete;
 
   void set_rect(int x, int y, int w, int h)
@@ -73,39 +62,27 @@ public:
           pw->resize(x, y, w, h);
           pw->redraw();
       }
-  } 
-
+  }
 
 protected:
-  Window* own;    // every Widget belongs to a Window
-  Fl_Widget* pw;  // connection to the FLTK Widget
+  Window* own;
+  Fl_Widget* pw;
 };
-
-//------------------------------------------------------------------------------
 
 struct Button : Widget
 {
-  Button(Point xy, int w, int h, const std::string& label, Callback cb) : Widget{xy, w, h, label, cb} {}
+  Button(Point xy, int w, int h, const std::string& label, Callback cb)
+      : Widget{xy, w, h, label, cb} {}
 
   void attach (Window&);
 };
 
-
-
-// Кнопка с настраиваемым оформлением.
 struct Styled_button : Button
 {
     Styled_button(
-        Point xy,
-        int w,
-        int h,
-        const std::string& label,
-        Callback cb,
-        Color background,
-        Color foreground,
-        Color pressed,
-        Font font,
-        int font_size
+        Point xy, int w, int h, const std::string& label, Callback cb,
+        Color background, Color foreground, Color pressed,
+        Font font, int font_size
     )
         : Button{xy, w, h, label, cb},
           background_color_{background},
@@ -121,23 +98,14 @@ private:
     Color background_color_;
     Color foreground_color_;
     Color pressed_color_;
-
     Font font_;
     int font_size_;
 };
 
-
 struct Arrow_button : Button
 {
-    Arrow_button(
-        Point xy,
-        int w,
-        int h,
-        Callback cb,
-        Color background
-    )
-        : Button{xy, w, h, "", cb},
-          background_color_{background}
+    Arrow_button(Point xy, int w, int h, Callback cb, Color background)
+        : Button{xy, w, h, "", cb}, background_color_{background}
     {
     }
 
@@ -146,32 +114,27 @@ struct Arrow_button : Button
 private:
     Color background_color_;
 };
-//------------------------------------------------------------------------------
 
 struct In_box : Widget
 {
-  In_box(Point xy, int w, int h, const std::string& s) : Widget{xy, w, h, s, nullptr} {}
+  In_box(Point xy, int w, int h, const std::string& s)
+      : Widget{xy, w, h, s, nullptr} {}
 
   int get_int ();
   std::string get_string ();
-
   void attach (Window& win);
-
 };
-
-//------------------------------------------------------------------------------
 
 struct Out_box : Widget
 {
-  Out_box(Point xy, int w, int h, const std::string& s) : Widget{xy, w, h, s, nullptr} {}
+  Out_box(Point xy, int w, int h, const std::string& s)
+      : Widget{xy, w, h, s, nullptr} {}
 
   void put (int);
   void put (const std::string&);
-
   void attach (Window& win);
 };
 
-//------------------------------------------------------------------------------
 struct List_box : Widget
 {
     List_box(Point xy, int w, int h, const std::string& label = "")
@@ -180,22 +143,18 @@ struct List_box : Widget
     }
 
     void attach(Window& win) override;
-
     void set_items(const std::vector<std::string>& items);
-
+    void set_style(Color background, Color foreground, Color selection,
+                   Font font, int font_size);
     int selected_index() const;
 };
 
-
 struct Menu : Widget
 {
-  enum Kind
-  {
-    horizontal,
-    vertical
-  };
+  enum Kind { horizontal, vertical };
 
-  Menu(Point xy, int w, int h, Kind kk, const std::string& label) : Widget{xy, w, h, label, nullptr}, k{kk}, offset{0}
+  Menu(Point xy, int w, int h, Kind kk, const std::string& label)
+      : Widget{xy, w, h, label, nullptr}, k{kk}, offset{0}
   {
   }
 
@@ -203,36 +162,34 @@ struct Menu : Widget
   Kind k;
   int offset;
 
-  int attach (Button& b);  // Menu does not delete &b
-  int attach (Button* p);  // Menu deletes p
+  int attach (Button& b);
+  int attach (Button* p);
 
-  void show ()  // show all buttons
+  void show ()
   {
     for (int i = 0; i < selection.size(); ++i)
       selection[i].show();
   }
 
-  void hide ()  // hide all buttons
+  void hide ()
   {
     for (int i = 0; i < selection.size(); ++i)
       selection[i].hide();
   }
 
-  void move (int dx, int dy)  // move all buttons
+  void move (int dx, int dy)
   {
     for (int i = 0; i < selection.size(); ++i)
       selection[i].move(dx, dy);
   }
 
-  void attach (Window& win)  // attach all buttons
+  void attach (Window& win)
   {
     for (int i = 0; i < selection.size(); ++i)
       win.attach(selection[i]);
     own = &win;
   }
 };
-
-//------------------------------------------------------------------------------
 
 }  // namespace Graph_lib
 
